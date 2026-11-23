@@ -1,0 +1,215 @@
+# NSI Terminale Learning Platform — Build Brief for Claude Code
+
+Put this file at the repo root as `PLAN.md`. Put the source documents in `docs/sources/` (programme annexes Terminale and Première, the three 2026 practical-exam subjects, the ChatGPT plan, the design screenshot).
+
+You are building an interactive learning platform for **one French Terminale NSI student**, tutored by **Sakr** (software developer). Work progressively, in the releases below. Do not build ahead of the current release. Make sensible decisions yourself; ask only when something truly blocks you.
+
+---
+
+## 0. How to work
+
+1. Inspect the repo first (expected: empty). Create a task list. Commit at the end of each phase.
+2. At the end of each phase report: what works, what remains, how to run it, what to verify manually.
+3. UI language: **French**. Code identifiers in English, except exercise code that mirrors the French exam style (`est_bissextile`, `salaire_moyen_condition`).
+4. **Never display fabricated data**: no invented scores, learners, ratings, leaderboards or progress. Every number is computed from real stored events. Empty states are honest ("Aucune activité pour l'instant").
+5. Content accuracy matters more than volume. Every exercise needs a reference solution that is **executed** against its tests (section 7). Curriculum claims must follow the official annexe in `docs/sources/`.
+6. Keep it simple. No backend, no auth, no state library beyond React.
+
+---
+
+## 1. Context and constraints
+
+- Student: Terminale NSI, preparing the 2027 baccalauréat. Exam format (session 2027): written 3h30, three independent exercises, coefficient 0.75; practical 1h on a computer with a dialogue with the examiner, coefficient 0.25.
+- Tutoring: first session **remote on Wed 25 Nov 2026** (no platform yet). Then **one 90-minute session per week at the student's home**. Between sessions the student works alone on the platform (about 2 × 30-45 min).
+- Hosting: **Netlify, static build** (personal account). Progress lives in the student's browser; the tutor receives it by export (section 6).
+- Exam dates for 2027 are unknown. Do not hard-code any.
+- The student is probably a minor: store **no personal data server-side**; do not hard-code his name anywhere in the repo.
+- Design inspiration: `docs/sources/design-reference.png` (a dark learning platform with a vertical path). Take the spirit, do not copy it.
+
+---
+
+## 2. Product vision
+
+The student opens the platform and feels they enter a learning adventure: a vertical journey of **stations** grouped into **étapes**, each station a lesson with exercises, a Python editor, challenges and a final assessment. The tutor (Sakr) can see progress, review mistakes, comment, flag topics, and reorder the path.
+
+Look and feel:
+- Deep navy background, modern cards, thin borders, subtle animation, clear typography, elegant progress indicators.
+- Desktop: central spine with **alternating left/right station cards**, étape headers ("ÉTAPE 2 · Programmation") with a status chip, round checkpoints on the spine (green check when done). Mobile: single column, spine on the left.
+- Professional coding-platform feel, not childish.
+- Gamification, restrained: XP, streak, milestones per étape, completion celebration. All from real events.
+- Accessibility: keyboard navigation, visible focus, semantic HTML, screen-reader labels, status never conveyed by colour alone, `prefers-reduced-motion` respected, contrast ≥ 4.5:1.
+
+---
+
+## 3. Curriculum (source of truth: official annexe)
+
+Tags: **T** official Terminale, **P** Première prerequisite (still examinable), **C** complementary. "Session" = default tutoring session (plan may change after the diagnostic).
+
+| Étape | Station id | Title | Tag | Session |
+|---|---|---|---|---|
+| 0 Diagnostic | `diagnostic` | Diagnostic (not graded) | C | 1 |
+| 1 Fondations | `python-bases` | Python et pensée algorithmique | P | 1 |
+| 1 | `tables-dicts` | Tuples, dictionnaires et tables | P/T | 2 |
+| 1 | `recherche-tri` | Recherche, tri et complexité | P | 2 |
+| 2 Programmation | `recursivite` | Récursivité | T | 3 |
+| 2 | `modularite-poo` | Modularité, classes et paradigmes | T | 4 |
+| 2 | `mise-au-point` | Mise au point et gestion des bugs | T | self-study |
+| 2 | `calculabilite` | Calculabilité et décidabilité | T | 13 |
+| 3 Structures | `piles-files` | Piles et files, interface vs implémentation | T | 5 |
+| 3 | `listes-chainees` | Listes chaînées | T | 5 |
+| 3 | `arbres` | Arbres binaires | T | 6 |
+| 3 | `abr` | Arbres binaires de recherche | T | 6 |
+| 3 | `graphes` | Graphes : modélisation et représentations | T | 7 |
+| 4 Algorithmique | `parcours-graphes` | Parcours de graphes, cycles, chemins | T | 7 |
+| 4 | `diviser-regner` | Diviser pour régner | T | 8 |
+| 4 | `prog-dynamique` | Programmation dynamique | T | 9 |
+| 4 | `recherche-textuelle` | Recherche textuelle (Boyer-Moore) | T | 14 |
+| 5 Données | `modele-relationnel` | Modèle relationnel et SGBD | T | 10 |
+| 5 | `sql-bases` | SQL : SELECT, WHERE, ORDER BY, DISTINCT, agrégats | T | 10 |
+| 5 | `sql-jointures` | SQL : JOIN, INSERT, UPDATE, DELETE | T | 11 |
+| 6 Systèmes | `architecture` | Architecture, systèmes sur puce | P/T | 12 |
+| 6 | `os-processus` | Processus et interblocage | T | 12 |
+| 6 | `reseaux` | Paquets, TCP, bit alterné | P/T | 12 |
+| 6 | `routage` | Routage RIP / OSPF | T | 12 |
+| 6 | `securisation` | Chiffrement symétrique/asymétrique, HTTPS | T | 13 |
+| 7 Bac | `pratique-bac` | Simulateur d'épreuve pratique | C | 14+ |
+| 7 | `ecrit-bac` | Épreuve écrite et révisions | C | 15+ |
+
+Programme limits to respect (from the annexe):
+- SQL: SELECT, FROM, WHERE, JOIN, UPDATE, INSERT, DELETE; DISTINCT, ORDER BY and aggregate functions are allowed **without** GROUP BY / HAVING.
+- Routing: tables are given; RIP counts hops, OSPF counts costs. SSL negotiation is out of scope.
+- Objects: classes, attributes, methods only (no polymorphism or inheritance required).
+- Boyer-Moore: cost analysis cannot be required.
+- Not named in the programme text (optional enrichment at most): Dijkstra, UDP, IP addressing, authentication and passwords, general data protection.
+- **Histoire de l'informatique** is transversal: a "repère historique" box inside lessons and a timeline in the revision centre, not separate stations.
+- Stations without content yet appear on the path as **"Bientôt"** and are not openable. Never show fake content.
+
+---
+
+## 4. Station / lesson model
+
+Each station opens a **lesson workspace** with these ten sections, navigable at any time without losing progress:
+
+1. **Objectifs** 2. **Introduction** (simple explanation, real-world analogy) 3. **Cours** 4. **Définitions** 5. **À retenir** 6. **Exemples visuels** (diagrams, algorithm steppers) 7. **Exercices guidés** (progressive, with hints and explanations) 8. **Atelier Python** (editor + run) 9. **Défis** (harder, Bac-style, including debug tasks) 10. **Évaluation finale** (score + weak-topic breakdown).
+
+Completion rules (computed, not manual):
+- Reading sections (1-6): marked done when the student clicks "Continuer".
+- Guided exercises and challenges: done when every exercise is solved **or** the solution was revealed (revealed ones go to "à revoir", no XP).
+- Atelier: done after at least one run. Assessment: done when every question was attempted; the score is shown and retries allowed.
+- Station completed when all ten sections are done. Completed stations stay revisitable.
+
+XP (flat, small): section 5, exercise 10, code exercise 15, station 50, diagnostic 20. Level = every 200 XP. Streak = consecutive days with at least one real event.
+
+### Data schema (TypeScript, erasable-syntax-only friendly)
+Lessons are **typed data files**, not JSX. Use these shapes (adapt names if needed, keep the content):
+
+```ts
+type Block =
+  | {t:'p', text} | {t:'h', text} | {t:'list', items} | {t:'code', code, caption?}
+  | {t:'callout', tone:'info'|'tip'|'warn', title?, text} | {t:'table', head, rows}
+  | {t:'visual', id, caption?}
+interface Lesson { id; objectives; intro: Block[]; course: Block[]; definitions: {term,def}[];
+  retenir: string[]; visuals: Block[]; guided: Exercise[]; playground: {starter, ideas[]};
+  challenges: Exercise[]; assessment: Exercise[]; history?: string }
+type Exercise = QCM | Short | Code
+// common: id, title, prompt, tags[], hints?[], explanation
+// QCM: options[], answer:number   Short: accept:string[]
+// Code: starter, solution, debug?:boolean, tests: {label, setup?, expr, expected? , raises?}[]
+```
+Inline markup in text: `` `code` `` and `**bold**`. Station metadata (title, étape, tag, session, programme reference, estimated minutes) lives in a separate registry so the tutor can reorder or hide stations later.
+
+---
+
+## 5. Technical decisions (already made)
+
+- **Stack**: Vite + React + TypeScript + Tailwind CSS v4 + Lucide icons + React Router in **HashRouter** mode (static hosting, no rewrite rules). Fonts: Inter and JetBrains Mono, self-hosted via fontsource. Follow the tsconfig the Vite template generates (it may enforce `erasableSyntaxOnly` and `verbatimModuleSyntax`: no enums, use `import type`).
+- **Design tokens** in one `@theme` block: navy-950 `#070d1a`, navy-900 `#0b1324`, navy-800 `#111c33`, navy-700 `#1a2744`, line `#263554`, fg `#e6edf7`, muted `#9aaac4`, signal (cyan) `#22d3ee`, violet `#a78bfa`, xp `#fbbf24`, ok `#34d399`, bad `#fb7185`, warn `#fb923c`. Verify contrast.
+- **Python**: Pyodide in a **module Web Worker**, **self-hosted** (copy `pyodide.mjs`, `pyodide.asm.mjs`, `pyodide.asm.wasm`, `python_stdlib.zip`, `pyodide-lock.json` from `node_modules/pyodide` into `public/pyodide` via a script run before dev/build; gitignore that folder). In the worker, `await import(/* @vite-ignore */ indexURL + 'pyodide.mjs')`, then `loadPyodide({indexURL})`. Build `indexURL` from `document.baseURI` on the main thread and pass it to the worker.
+- **Runaway code**: per-run timeout (about 5 s). On timeout, **terminate the worker and recreate it**. No SharedArrayBuffer, no COOP/COEP headers needed. Show a friendly message ("Ton programme semble tourner sans fin : vérifie ta condition d'arrêt").
+- `input()` is not supported: say so in the playground help.
+- Capture stdout/stderr. Translate common Python errors into short French hints (NameError, TypeError, IndexError, KeyError, SyntaxError, IndentationError, RecursionError, ZeroDivisionError), always keeping the original traceback visible.
+- **Editor**: CodeMirror 6 (`@codemirror/lang-python`), dark theme from tokens, 4-space indent, usable on mobile.
+- **Grader**: run student code in a fresh namespace, then for each test run optional `setup`, evaluate `expr`, compare with `expected` using `==` (or require the named exception for `raises`). Report per test: label, pass/fail, got vs expected. Show only the first 3 failures. Reveal the solution only after 2 failed attempts or on explicit request ("Voir la solution", marks the exercise as revealed).
+- **Persistence**: `ProgressRepository` interface with a localStorage implementation, versioned JSON (`version: 1`), tolerant parsing, in-memory fallback if storage is blocked. All progress changes go through one pure reducer that is unit-tested.
+- **Export/Import**: Settings page with "Exporter ma progression" (download JSON and copy) and "Importer". This is how the tutor receives progress until a backend exists. Also "Réinitialiser" with confirmation.
+- **Netlify**: add `netlify.toml` (`command = "npm run build"`, `publish = "dist"`). `base: './'` in Vite. No server code.
+- **Tests**: Vitest for pure logic; content verification script (section 7); a smoke test with headless Chrome via `puppeteer-core` for the main flows is a bonus.
+
+---
+
+## 6. Releases
+
+### Release A — "Foundation + Session 1" (target: deployed before Wed 2 Dec; the diagnostic page ready earlier if possible)
+Scope: Phases 1 to 4 reduced to what sessions 1 and 2 need.
+
+**A1. Foundation**
+- Scaffold, tokens, app shell (top nav: Tableau de bord, Parcours, Diagnostic, Réglages; skip link; landmarks), routes, domain types, progress reducer, repository, curriculum registry (all 26 stations; only built ones openable).
+- Acceptance: `npm run build` passes, reducer tests pass, no dead links in the navigation.
+
+**A2. Dashboard + path**
+- Dashboard: overall progress (completed stations of available stations), current station with "Continuer", next recommended activity (diagnostic first if not done; else the first station flagged weak, else the next in order), XP and level, streak, completed lessons, recent scores (real assessment results), revision recommendations (weak diagnostic tags, revealed or repeatedly failed exercises), current learning objectives. Honest empty states.
+- Path: étape headers with status chip and progress, alternating cards on desktop, single column on mobile, card = title, origin tag (Programme Terminale / Prérequis Première / Complément), estimated time, session number, sections done (e.g. 4/10), status (À faire / En cours / Terminé / À réviser / Bientôt), real XP earned.
+- Acceptance: with zero data it shows 0 everywhere and recommends the diagnostic.
+
+**A3. Lesson workspace + exercise engine + Python**
+- Section navigator (sticky, keyboard accessible, shows done state), previous/next, resume at last visited section.
+- Exercise cards: QCM (immediate feedback + explanation), short answer, code (editor, Run/Tester, per-test results, hints one at a time, solution after rules above).
+- Visuals as small React components driven by data: **trace stepper** (code lines + variable table, step forward/back, used for a sum loop and a leap-year decision), **table ↔ list-of-dicts view**, **array stepper** (linear search, binary search, insertion sort, selection sort with editable input and a caption per step; frame generators are pure functions with unit tests), **growth chart** (n, n log n, n² with a slider).
+- Acceptance: a student can complete a whole lesson, reload the page, and find progress intact.
+
+**A4. Diagnostic**
+- Page `/diagnostic`: about 20 QCM with an automatic **"Je ne sais pas"** option (counts as unknown, not wrong) plus 3 short code tasks (`est_pair`, `somme_positifs`, and a debug task `maximum` whose starter wrongly starts from 0 and fails on negative lists). Answers saved as the student goes; a final report by tag (correct / wrong / unknown), "à consolider" below 60% correct, and recommended stations in teaching order.
+- QCM topics (one or two questions each): integer division and modulo; function without `return` gives `None`; `range` bounds; float equality (`0.1 + 0.2 == 0.3`); missing dict key (`KeyError`); tuple immutability; linear-search cost; binary search needs a sorted array; a small recursive factorial; missing base case; pile LIFO; file FIFO; ABR infix traversal order; symmetric adjacency matrix of an undirected graph; which SQL clause filters rows; role of a foreign key; TCP acknowledgements / RIP counts hops; what a process is; public vs private key; binary to decimal.
+- Acceptance: completing it awards the diagnostic XP once, shows the report, and the dashboard recommendation changes accordingly. Retaking is possible.
+
+**A5. Content for sessions 1 and 2** (French, exam-oriented, concise, accessible). Three lessons, each complete across all ten sections:
+
+1. `python-bases` — objectives: write functions with parameters and return values; conditions and loops; spec in a docstring; preconditions with `assert`; write meaningful tests including edge cases; spot classic bugs. Analogy: a recipe (inputs, steps, result). Course: `def`/`return` vs `print`, booleans and conditions, `for`/`while`, lists, specification (docstring, pré/postconditions), `assert`, test sets, typical bugs from the programme list (typing, unwanted side effects, array overflow, non-exhaustive conditionals, float comparison, naming). Visuals: trace of a sum loop; trace of a leap-year decision. Guided: print vs return (QCM), `carre`, `est_pair`, `mention(note)` (exhaustive conditional), `somme_liste`, float equality (QCM). Challenges: `maximum` with an `assert` for empty list (test uses `raises`), debug `moyenne` (off-by-one), `compter_voyelles`, debug a non-exhaustive conditional. Assessment: 8 questions. Do **not** reuse the exact functions of the 2026 exam subjects here (those belong to the simulator later).
+2. `tables-dicts` — tuples (immutability, returning several values), dictionaries (create, read, update, `keys()`, `values()`, `items()`, `KeyError`), a table as a list of dicts, filter, aggregate (average with `None` when nothing matches), count by value, sort a table by a field using a named function, find duplicates, read CSV with `csv.DictReader` on a string, merge two tables on a key. Use a neutral dataset (films, élèves), not the exam datasets. Visual: table ↔ list of dicts. Guided: `echanger`, `compter` words, `moyenne_classe`, `admis(eleves, seuil)`. Challenges: `note_moyenne(films, champ, valeur)` (None if no match), `effectifs(table, champ)`, debug a sort missing its key. Assessment: 8 questions.
+3. `recherche-tri` — sequential scan (search, minimum, average, linear cost), selection and insertion sort (quadratic worst case), **loop invariant** and **variant** (termination), binary search on a sorted array (logarithmic), what "cost" means (count operations), comparing n, n log n, n². Visuals: array stepper and growth chart. Guided: `recherche`, `indice_minimum`, cost-doubling QCM, `tri_insertion` (in place, checked through `setup`), binary search reasoning. Challenges: `dichotomie` returning an index or -1 **with an efficiency test** (a list subclass counting `__getitem__` calls, at most about 12 accesses for 1000 elements), debug a faulty `tri_selection`, debug an infinite loop in binary search (demonstrates the variant and the timeout path), `deuxieme_plus_grand`. Atelier idea: instrument a function with a counter. Assessment: 8 questions.
+
+Each lesson also carries a short "repère historique" where natural (for example algorithm origins), kept factual.
+
+### Release B — "Session 3 onward", one station at a time, always one session ahead of the tutoring
+Build order: `recursivite`, `modularite-poo`, `piles-files` + `listes-chainees`, `arbres` + `abr`, `graphes` + `parcours-graphes`, `diviser-regner`, `prog-dynamique`, `modele-relationnel` + `sql-bases` + `sql-jointures` (SQLite WASM via sql.js in a worker, results table, expected-result checking), systems and networks stations, then calculability, debugging, Boyer-Moore. Add exercise types as needed: `trace` (predict output), `order` (arrange algorithm steps), SQL exercises.
+
+### Release C — Revision centre
+Flashcards (Leitner boxes from the student's mistakes), glossary (generated from all `definitions`), quizzes, "mistakes to review" (from real data), Histoire timeline, Bac-style exercises.
+
+### Release D — Instructor dashboard
+Role switch (no auth, say so in the UI). Import the student's export; progress per étape and station; exercise attempts and results; weak topics from real errors and the diagnostic; revision flags; session notes saved with the exported file; reorder and hide stations (tutor-defined path override stored in the export); next-session suggestion.
+
+### Release E — Practical-exam simulator
+Replays the three 2026 subjects (in `docs/sources/`): 1 h timer, multi-file Pyodide virtual filesystem, provided tests, numbered **"Appel professeur"** checkpoints that the tutor signs off or comments on, PNG display for Subject 3 (Pillow). Spike first: Pillow in Pyodide; the `ics` library used by Subject 1 (try micropip, else ship a small iCalendar validator shim). Do not publish the exam files on the public site until the tutor confirms he may.
+
+### Release F — Polish
+Accessibility audit, mobile pass, bundle and worker preload performance, content review with the tutor, optional backend sync decision.
+
+---
+
+## 7. Quality gates (must pass before reporting a phase done)
+
+1. `npm run build` and `npm run lint` clean; `npm test` green.
+2. **`npm run verify:content`** (write this script): for every lesson and the diagnostic, load Pyodide in Node, run each code exercise's `solution` against all its tests (**all must pass**), and run its `starter` against the tests (**at least one must fail**, otherwise the exercise is trivial). Also check: unique ids, every exercise has an explanation and at least one tag, QCM `answer` in range, no empty sections, every `visual` id exists. Fail the build on any error.
+3. Unit tests: reducer (section/exercise events, completion, XP only on first solve), streak, level, station status, diagnostic scoring (unknown vs wrong), import/export round trip, array-stepper frame generators.
+4. Manual checks in a real browser (headless Chrome acceptable): fresh start shows zeros and recommends the diagnostic; complete a lesson; reload; Python runs; an infinite loop times out and the next run still works; keyboard-only path through a lesson; 375 px mobile layout.
+5. Accessibility: every control reachable by keyboard, visible focus, labelled form controls, results announced with `aria-live`.
+
+---
+
+## 8. Definition of done for Release A
+
+- Deployed or deployable with `npm run build` on Netlify.
+- Diagnostic, three lessons, dashboard, path, settings with export/import all working with real data.
+- All quality gates above pass.
+- A short `README.md`: how to run, build, deploy to Netlify, verify content, and how to add a lesson (schema + registry entry).
+- Final report to Sakr in plain language: what he can use this week, what is not built yet.
+
+---
+
+## 9. Open items (do not block; flag in reports)
+1. Exact 2027 exam dates (decides how many sessions exist).
+2. Written-exam annales or sujets zéro (needed for Release B-C written practice and Release E).
+3. Weekday and time of home sessions; student's device (laptop or phone).
+4. Permission to publish the exam PDFs and zips on the public site.
+5. Whether live progress tracking (backend) is wanted after the MVP.
