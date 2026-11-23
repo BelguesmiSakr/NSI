@@ -213,3 +213,30 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 3. Weekday and time of home sessions; student's device (laptop or phone).
 4. Permission to publish the exam PDFs and zips on the public site.
 5. Whether live progress tracking (backend) is wanted after the MVP.
+
+---
+
+## 10. État d'avancement (mis à jour le 23 nov. 2026)
+
+### Release A : terminée (commit `5c47799` + suivant), **pas encore déployée**
+- A1 Fondations ✅ : Vite + React 19 + TS 7 + Tailwind v4, HashRouter, shell (skip link, landmarks), reducer pur `src/domain/progress.ts`, repository localStorage versionné `src/domain/repository.ts`, registre des 27 stations `src/content/registry.ts`.
+- A2 Tableau de bord + parcours ✅ : `src/pages/DashboardPage.tsx`, `src/pages/PathPage.tsx` (épine centrale, cartes alternées, « Bientôt »).
+- A3 Espace leçon + exercices + Python ✅ : `src/pages/StationPage.tsx` (10 sections, reprise à la dernière section), `src/components/ExerciseCard.tsx` (QCM / réponse courte / code ; modes practice, assessment, diagnostic), Pyodide auto-hébergé dans un worker (`src/python/`, délai 5 s puis worker recréé), visuels `src/visuals/` (trace, tableau pas à pas, table ↔ dicts, courbes de croissance).
+- A4 Diagnostic ✅ : `src/content/diagnostic.ts` (21 QCM + « Je ne sais pas » + 3 codes), `src/pages/DiagnosticPage.tsx` (rapport par notion, stations recommandées, refaire).
+- A5 Contenu ✅ : `src/content/lessons/python-bases.ts`, `tables-dicts.ts`, `recherche-tri.ts`.
+- Qualité ✅ : `npm run lint`, `npm test` (30 tests), `npm run verify:content` (29 exercices de code : solutions exécutées, starters en échec), `npm run build`, `npm run smoke` (12/12 étapes, Chrome headless, captures dans `smoke-output/`). README écrit.
+
+### Décisions prises (à garder)
+- Questions de l'évaluation finale : pas d'XP (score seulement, retentatives libres) ; XP = sections de lecture, exercices guidés/défis réussis sans solution vue, +50 par station, +20 diagnostic.
+- Ouvrir une page ne compte pas pour la série (seules les vraies actions comptent).
+- Les tags du diagnostic sont des identifiants de station (+ `representation`), ce qui relie directement les notions faibles aux stations.
+- Brouillons de code stockés à part (`nsi-parcours/drafts`), non exportés.
+- La trace `est_bissextile` (sujet pratique 1, Q1) n'est qu'une démo visuelle, jamais un exercice — à remplacer si Sakr préfère.
+- Les éléments `sr-only` dans un conteneur `overflow-x-auto` exigent un parent `relative` (sinon débordement mobile).
+
+### Reste à faire / prochaine session
+1. **Déployer Release A sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.
+2. Relecture du contenu des 3 leçons par Sakr ; test sur l'appareil de l'élève.
+3. Release B, première station : `recursivite` (séance 3), puis `modularite-poo`.
+4. Optionnel (Release F) : bundle JS ~850 ko, envisager le chargement différé de StationPage/CodeMirror.
+5. Le lien de la conversation ChatGPT n'a pas pu être lu (page rendue en JS) : coller le texte si des décisions y figurent.
