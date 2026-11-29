@@ -26,3 +26,20 @@ dist-ssr
 # Pyodide runtime is copied from node_modules by scripts/copy-pyodide.mjs
 public/pyodide
 smoke-output
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Netlify CLI local state
+.netlify
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Reference material (third-party bac subjects, PDFs, design mockups) — kept locally only
+docs/sources/
+
+# Test / coverage output
+coverage
