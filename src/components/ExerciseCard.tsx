@@ -1,7 +1,10 @@
-// Exercise cards: QCM, short answer and code, in practice / assessment / diagnostic modes.
+// Exercise cards: QCM, short answer, code and interactive (order, match, sort), in practice / assessment / diagnostic modes.
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { Bug, CheckCircle2, CircleX, Eye, Lightbulb, Loader2, Play, RotateCcw, FlaskConical } from 'lucide-react'
-import type { CodeExercise, Exercise, ExerciseProgress, QcmExercise, ShortExercise } from '../domain/types.ts'
+import type { CodeExercise, Exercise, ExerciseProgress, InteractiveExercise, QcmExercise, ShortExercise } from '../domain/types.ts'
+import { correctCount, decodeValue, encodeValue, isComplete, isCorrect, solutionValue, totalParts, type InteractiveValue } from '../domain/interactive.ts'
+import { InteractiveInput } from './Interactive.tsx'
+import { INTERACTIVE_HELP, KIND_LABEL } from './labels.ts'
 import { checkShort } from '../content/helpers.ts'
 import { RichText, Inline } from './RichText.tsx'
 import { CodeView } from './CodeView.tsx'
@@ -27,7 +30,6 @@ export interface CardProps<E extends Exercise = Exercise> {
   number?: number
 }
 
-const KIND_LABEL = { qcm: 'QCM', short: 'Réponse courte', code: 'Code' } as const
 
 export function ExerciseCard(props: CardProps) {
   const { ex } = props
@@ -50,11 +52,14 @@ export function ExerciseCard(props: CardProps) {
         <StatusChip {...props} />
       </header>
       <RichText text={ex.prompt} className="text-fg/90" />
-      {ex.kind !== 'code' && ex.code && <CodeView code={ex.code} />}
+      {(ex.kind === 'qcm' || ex.kind === 'short') && ex.code && <CodeView code={ex.code} />}
       <div className="mt-4">
         {ex.kind === 'qcm' && <QcmBody {...(props as CardProps<QcmExercise>)} />}
         {ex.kind === 'short' && <ShortBody {...(props as CardProps<ShortExercise>)} />}
         {ex.kind === 'code' && <CodeBody {...(props as CardProps<CodeExercise>)} />}
+        {(ex.kind === 'order' || ex.kind === 'match' || ex.kind === 'sort') && (
+          <InteractiveBody {...(props as CardProps<InteractiveExercise>)} />
+        )}
       </div>
     </article>
   )
@@ -406,6 +411,69 @@ function CodeBody({ ex, mode, progress, locked, onSubmit, onReveal, draftKey }: 
         </Explanation>
       )}
       {isLocked && <Explanation text={ex.explanation} />}
+    </div>
+  )
+}
+
+// ---------- Interactive (order, match, sort) ----------
+
+function InteractiveBody({ ex, mode, progress, locked, onSubmit, onReveal }: CardProps<InteractiveExercise>) {
+  const revealed = mode === 'practice' && !!progress?.revealed
+  const solved = mode === 'practice' && !!progress?.solved
+  const [value, setValue] = useState<InteractiveValue>(() =>
+    mode === 'assessment' && locked
+      ? decodeValue(ex, locked.answer)
+      : solved
+        ? solutionValue(ex)
+        : revealed
+          ? solutionValue(ex)
+          : decodeValue(ex, undefined),
+  )
+  const [last, setLast] = useState<'ok' | 'ko' | null>(solved ? 'ok' : null)
+  const [koCount, setKoCount] = useState(0)
+  const done = mode === 'assessment' ? !!locked : last === 'ok' || revealed
+  const complete = isComplete(value)
+
+  const submit = () => {
+    if (!complete) return
+    const ok = isCorrect(ex, value)
+    setLast(ok ? 'ok' : 'ko')
+    setKoCount(correctCount(ex, value))
+    onSubmit(ok, encodeValue(value))
+  }
+
+  return (
+    <div className="space-y-4">
+      {!done && <p className="text-xs text-muted">{INTERACTIVE_HELP[ex.kind]}</p>}
+      <InteractiveInput
+        ex={ex}
+        value={revealed && !solved ? solutionValue(ex) : value}
+        onChange={(v) => {
+          setValue(v)
+          if (last === 'ko') setLast(null)
+        }}
+        disabled={done}
+        marks={mode === 'assessment' && !!locked}
+      />
+      <div aria-live="polite" className="space-y-3">
+        {mode === 'practice' && last === 'ok' && <Feedback ok>Bravo, tout est juste !</Feedback>}
+        {mode === 'practice' && last === 'ko' && (
+          <Feedback ok={false}>
+            Presque : {koCount} sur {totalParts(ex)} {koCount > 1 ? 'sont bien placés' : 'est bien placé'}. Réessaie.
+          </Feedback>
+        )}
+        {mode === 'assessment' && locked && <Feedback ok={locked.correct}>{locked.correct ? 'Bonne réponse' : 'Réponse incorrecte'}</Feedback>}
+        {done && <Explanation text={ex.explanation} />}
+      </div>
+      {!done && (
+        <div className="flex flex-wrap items-start gap-2">
+          <button type="button" className="btn-primary" onClick={submit} disabled={!complete}>
+            Valider
+          </button>
+          {mode === 'practice' && onReveal && <RevealButton onReveal={onReveal} failures={progress?.failures ?? 0} />}
+        </div>
+      )}
+      {mode === 'practice' && !done && <Hints hints={ex.hints} />}
     </div>
   )
 }

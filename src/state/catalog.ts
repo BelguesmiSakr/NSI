@@ -42,7 +42,7 @@ export function stationView(state: ProgressState, meta: StationMeta): StationVie
       sectionsDone: 0,
       sectionsTotal: 0,
       xp: state.diagnostic.firstCompletedAt ? 20 : 0,
-      href: '/diagnostic',
+      href: '/echauffement',
     }
   }
   const lesson = LESSONS[meta.id]

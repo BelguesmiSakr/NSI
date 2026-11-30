@@ -3,7 +3,7 @@
 import type { Etape, StationMeta } from '../domain/types.ts'
 
 export const ETAPES: Etape[] = [
-  { id: 0, title: 'Diagnostic', subtitle: 'Faire le point avant de commencer' },
+  { id: 0, title: 'Départ', subtitle: 'Un échauffement en mini-jeux pour savoir par où commencer' },
   { id: 1, title: 'Fondations', subtitle: 'Python, tables et algorithmes de Première' },
   { id: 2, title: 'Programmation', subtitle: 'Récursivité, objets, mise au point, calculabilité' },
   { id: 3, title: 'Structures', subtitle: 'Structures linéaires, arbres et graphes' },
@@ -17,8 +17,9 @@ const T = 'Programme de Terminale'
 const P = 'Programme de Première'
 
 export const STATIONS: StationMeta[] = [
-  { id: 'diagnostic', title: 'Diagnostic (non noté)', etape: 0, tag: 'C', session: '1', programme: 'Complément : bilan des acquis de Première et repérage des notions de Terminale', minutes: 30 },
-  { id: 'python-bases', title: 'Python et pensée algorithmique', etape: 1, tag: 'P', session: '1', programme: `${P} · Langages et programmation (constructions élémentaires, spécification, mise au point) — prolongé en Terminale (gestion des bugs)`, minutes: 90 },
+  { id: 'diagnostic', title: 'Échauffement : mini-jeux', etape: 0, tag: 'C', session: '1', programme: 'Complément : mini-jeux tirés de la vie courante pour repérer ce qui est déjà connu (non noté)', minutes: 10 },
+  { id: 'python-bases', title: 'Python (1) : fonctions, conditions, boucles', etape: 1, tag: 'P', session: '1', programme: `${P} · Langages et programmation : constructions élémentaires (fonctions, conditions, boucles, listes)`, minutes: 45 },
+  { id: 'python-tests', title: 'Python (2) : spécifier, tester, déboguer', etape: 1, tag: 'P', session: 'autonomie', programme: `${P} · Langages et programmation : spécification, mise au point — prolongé en Terminale (gestion des bugs)`, minutes: 45 },
   { id: 'tables-dicts', title: 'Tuples, dictionnaires et tables', etape: 1, tag: 'P/T', session: '2', programme: `${P} · Types construits, Traitement de données en tables — ${T} · Dictionnaires, index et clé`, minutes: 90 },
   { id: 'recherche-tri', title: 'Recherche, tri et complexité', etape: 1, tag: 'P', session: '2', programme: `${P} · Algorithmique (parcours séquentiel, tris, dichotomie) — ${T} · coût n, n log₂ n, n²`, minutes: 90 },
   { id: 'recursivite', title: 'Récursivité', etape: 2, tag: 'T', session: '3', programme: `${T} · Langages et programmation : récursivité`, minutes: 90 },

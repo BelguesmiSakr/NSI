@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProgressProvider } from './state/progress.tsx'
 import { Layout } from './components/Layout.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
@@ -18,7 +18,8 @@ export function App() {
             <Route path="parcours" element={<PathPage />} />
             <Route path="station/:id" element={<StationPage />} />
             <Route path="station/:id/:section" element={<StationPage />} />
-            <Route path="diagnostic" element={<DiagnosticPage />} />
+            <Route path="echauffement" element={<DiagnosticPage />} />
+            <Route path="diagnostic" element={<Navigate to="/echauffement" replace />} />
             <Route path="reglages" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

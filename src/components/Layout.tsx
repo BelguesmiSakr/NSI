@@ -1,13 +1,13 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect, useRef } from 'react'
-import { Compass, LayoutDashboard, Route, Settings, Sparkles } from 'lucide-react'
+import { Gamepad2, LayoutDashboard, Route, Settings, Sparkles } from 'lucide-react'
 import { useProgress } from '../state/progress-context.ts'
 import { levelOf, totalXp } from '../domain/progress.ts'
 
 const NAV = [
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/parcours', label: 'Parcours', icon: Route, end: false },
-  { to: '/diagnostic', label: 'Diagnostic', icon: Compass, end: false },
+  { to: '/echauffement', label: 'Échauffement', icon: Gamepad2, end: false },
   { to: '/reglages', label: 'Réglages', icon: Settings, end: false },
 ]
 

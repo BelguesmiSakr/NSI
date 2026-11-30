@@ -118,7 +118,7 @@ function StationRow({ view, side, weak }: { view: StationView; side: 'left' | 'r
           <Clock className="size-3" aria-hidden="true" /> {meta.minutes} min
         </span>
         <span className="chip border-line text-muted">Séance {meta.session}</span>
-        {weak && view.available && view.status !== 'done' && <span className="chip border-warn/60 text-warn">Prioritaire (diagnostic)</span>}
+        {weak && view.available && view.status !== 'done' && <span className="chip border-violet/50 text-violet">Conseillé par l’échauffement</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">

@@ -27,7 +27,7 @@ export function StationPage() {
   const lesson = LESSONS[id]
   const { state } = useProgress()
 
-  if (id === 'diagnostic') return <Navigate to="/diagnostic" replace />
+  if (id === 'diagnostic') return <Navigate to="/echauffement" replace />
   if (!meta) return <NotFoundPage />
   if (!lesson) return <SoonPage title={meta.title} />
   if (!isSection(section)) {

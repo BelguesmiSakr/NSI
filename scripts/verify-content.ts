@@ -35,7 +35,23 @@ function checkExercise(where: string, ex: Exercise, ids: Set<string>) {
     if (!Number.isInteger(ex.answer) || ex.answer < 0 || ex.answer >= ex.options.length) err(w, `réponse ${ex.answer} hors limites`)
     if (new Set(ex.options).size !== ex.options.length) err(w, 'options en double')
   }
-  if (ex.kind === 'short' && ex.accept.filter((a) => a.trim()).length === 0) err(w, 'aucune réponse acceptée')
+  if (ex.kind === 'order') {
+    if (ex.items.length < 2) err(w, 'moins de deux étiquettes')
+    if (new Set(ex.items).size !== ex.items.length) err(w, 'étiquettes en double')
+  }
+  if (ex.kind === 'match') {
+    if (ex.pairs.length < 2) err(w, 'moins de deux paires')
+    if (new Set(ex.pairs.map((p) => p[0])).size !== ex.pairs.length) err(w, 'éléments de gauche en double')
+    if (new Set(ex.pairs.map((p) => p[1])).size !== ex.pairs.length) err(w, 'éléments de droite en double')
+  }
+  if (ex.kind === 'sort') {
+    if (ex.boxes.length < 2) err(w, 'moins de deux boîtes')
+    if (ex.items.length < 2) err(w, 'moins de deux étiquettes')
+    if (new Set(ex.items.map((i) => i.text)).size !== ex.items.length) err(w, 'étiquettes en double')
+    if (ex.items.some((i) => !Number.isInteger(i.box) || i.box < 0 || i.box >= ex.boxes.length)) err(w, 'boîte hors limites')
+    if (ex.boxes.some((_, b) => !ex.items.some((i) => i.box === b))) err(w, 'une boîte ne reçoit aucune étiquette')
+  }
+  if (ex.kind === 'short' &&ex.accept.filter((a) => a.trim()).length === 0) err(w, 'aucune réponse acceptée')
   if (ex.kind === 'code') {
     if (ex.tests.length === 0) err(w, 'aucun test')
     if (!ex.solution.trim()) err(w, 'solution vide')

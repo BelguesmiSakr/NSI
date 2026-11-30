@@ -20,7 +20,7 @@ npm run dev        # http://localhost:5173 (copie d'abord Pyodide dans public/py
 | `npm run dev` | Serveur de développement |
 | `npm run build` | Vérifie les types puis construit le site statique dans `dist/` |
 | `npm run preview` | Sert `dist/` en local |
-| `npm test` | Tests unitaires (Vitest) : reducer, XP, série, statuts, diagnostic, import/export, générateurs du pas-à-pas |
+| `npm test` | Tests unitaires (Vitest) : reducer, XP, série, statuts, échauffement (diagnostic), exercices interactifs, import/export, générateurs du pas-à-pas |
 | `npm run lint` | oxlint |
 | `npm run verify:content` | Vérifie le contenu : exécute **chaque solution** contre ses tests (toutes doivent passer) et chaque code de départ (au moins un test doit échouer), et contrôle la structure (identifiants uniques, explications, tags, réponses de QCM, visuels existants…) |
 | `npm run smoke` | Test de bout en bout dans Chrome headless, sur le build (à lancer après `npm run build`). Captures d’écran dans `smoke-output/`. Si Chrome n’est pas trouvé, définir `CHROME_PATH`. |
@@ -60,10 +60,10 @@ Le routage utilise des URL avec `#` (HashRouter) et `base: './'`. Aucune règle 
 
 ```
 src/domain/     types, reducer et sélecteurs, persistance, diagnostic, recommandations (logique pure, testée)
-src/content/    registre des stations, leçons, diagnostic
+src/content/    registre des stations, leçons, échauffement (diagnostic.ts)
 src/python/     worker Pyodide, exécuteur avec délai (5 s, le worker est recréé), correcteur Python, aides d'erreur
 src/visuals/    trace pas à pas, tableau pas à pas, table ↔ dictionnaires, courbes de croissance
 src/components/ éditeur CodeMirror, cartes d'exercices, rendu des blocs, mise en page
-src/pages/      tableau de bord, parcours, station (10 sections), diagnostic, réglages
+src/pages/      tableau de bord, parcours, station (10 sections), échauffement, réglages
 scripts/        copie de Pyodide, vérification du contenu, test de bout en bout
 ```

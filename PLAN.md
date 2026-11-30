@@ -47,8 +47,9 @@ Tags: **T** official Terminale, **P** Première prerequisite (still examinable),
 
 | Étape | Station id | Title | Tag | Session |
 |---|---|---|---|---|
-| 0 Diagnostic | `diagnostic` | Diagnostic (not graded) | C | 1 |
-| 1 Fondations | `python-bases` | Python et pensée algorithmique | P | 1 |
+| 0 Départ | `diagnostic` | Échauffement : mini-jeux (not graded) | C | 1 |
+| 1 Fondations | `python-bases` | Python (1) : fonctions, conditions, boucles | P | 1 |
+| 1 | `python-tests` | Python (2) : spécifier, tester, déboguer | P | autonomie |
 | 1 | `tables-dicts` | Tuples, dictionnaires et tables | P/T | 2 |
 | 1 | `recherche-tri` | Recherche, tri et complexité | P | 2 |
 | 2 Programmation | `recursivite` | Récursivité | T | 3 |
@@ -111,9 +112,10 @@ type Block =
 interface Lesson { id; objectives; intro: Block[]; course: Block[]; definitions: {term,def}[];
   retenir: string[]; visuals: Block[]; guided: Exercise[]; playground: {starter, ideas[]};
   challenges: Exercise[]; assessment: Exercise[]; history?: string }
-type Exercise = QCM | Short | Code
+type Exercise = QCM | Short | Code | Order | Match | Sort
 // common: id, title, prompt, tags[], hints?[], explanation
 // QCM: options[], answer:number   Short: accept:string[]
+// Order: items[] (correct order, mono?)   Match: pairs[[left,right]]   Sort: boxes[], items[{text, box}]
 // Code: starter, solution, debug?:boolean, tests: {label, setup?, expr, expected? , raises?}[]
 ```
 Inline markup in text: `` `code` `` and `**bold**`. Station metadata (title, étape, tag, session, programme reference, estimated minutes) lives in a separate registry so the tutor can reorder or hide stations later.
@@ -157,7 +159,7 @@ Scope: Phases 1 to 4 reduced to what sessions 1 and 2 need.
 - Visuals as small React components driven by data: **trace stepper** (code lines + variable table, step forward/back, used for a sum loop and a leap-year decision), **table ↔ list-of-dicts view**, **array stepper** (linear search, binary search, insertion sort, selection sort with editable input and a caption per step; frame generators are pure functions with unit tests), **growth chart** (n, n log n, n² with a slider).
 - Acceptance: a student can complete a whole lesson, reload the page, and find progress intact.
 
-**A4. Diagnostic**
+**A4. Diagnostic** (remplacé le 30 nov. 2026 par l’**Échauffement**, voir §10)
 - Page `/diagnostic`: about 20 QCM with an automatic **"Je ne sais pas"** option (counts as unknown, not wrong) plus 3 short code tasks (`est_pair`, `somme_positifs`, and a debug task `maximum` whose starter wrongly starts from 0 and fails on negative lists). Answers saved as the student goes; a final report by tag (correct / wrong / unknown), "à consolider" below 60% correct, and recommended stations in teaching order.
 - QCM topics (one or two questions each): integer division and modulo; function without `return` gives `None`; `range` bounds; float equality (`0.1 + 0.2 == 0.3`); missing dict key (`KeyError`); tuple immutability; linear-search cost; binary search needs a sorted array; a small recursive factorial; missing base case; pile LIFO; file FIFO; ABR infix traversal order; symmetric adjacency matrix of an undirected graph; which SQL clause filters rows; role of a foreign key; TCP acknowledgements / RIP counts hops; what a process is; public vs private key; binary to decimal.
 - Acceptance: completing it awards the diagnostic XP once, shows the report, and the dashboard recommendation changes accordingly. Retaking is possible.
@@ -216,7 +218,7 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 
 ---
 
-## 10. État d'avancement (mis à jour le 23 nov. 2026)
+## 10. État d'avancement (mis à jour le 30 nov. 2026)
 
 ### Release A : terminée (commit `5c47799` + suivant), **pas encore déployée**
 - A1 Fondations ✅ : Vite + React 19 + TS 7 + Tailwind v4, HashRouter, shell (skip link, landmarks), reducer pur `src/domain/progress.ts`, repository localStorage versionné `src/domain/repository.ts`, registre des 27 stations `src/content/registry.ts`.
@@ -233,6 +235,11 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 - Brouillons de code stockés à part (`nsi-parcours/drafts`), non exportés.
 - La trace `est_bissextile` (sujet pratique 1, Q1) n'est qu'une démo visuelle, jamais un exercice — à remplacer si Sakr préfère.
 - Les éléments `sr-only` dans un conteneur `overflow-x-auto` exigent un parent `relative` (sinon débordement mobile).
+
+### Changements du 30 nov. 2026 (retour de Sakr)
+- **Diagnostic → Échauffement** (`/echauffement`, ancien lien `/diagnostic` redirigé ; l’identifiant interne reste `diagnostic`, aucune migration). Le diagnostic était jugé trop compliqué et décourageant. Désormais : 15 mini-défis tirés de la vie courante (recette = algorithme, machine à jus = fonction, feu tricolore = condition, poupées russes = récursivité, assiettes / boulangerie = pile / file, cadenas = clé publique…), **un défi à la fois**, « Je ne sais pas encore », explication de l’idée après chaque réponse, aucun code à écrire. Fin = « carte de départ » (Déjà à l’aise / À découvrir ensemble, bouton « Commencer »), sans score ni tableau d’erreurs. Les tags restent des identifiants de station (recommandations inchangées).
+- **Nouveaux types d’exercices** utilisables partout : `order` (remettre en ordre), `match` (relier, avec traits SVG), `sort` (glisser-déposer dans des boîtes). Logique pure `src/domain/interactive.ts` (testée), composants `src/components/Interactive.tsx` : glisser à la souris ou au doigt (pointer events), clic-clic, et boutons pour le clavier.
+- **`python-bases` coupée en deux** : partie 1 (séance 1, ~45 min) fonctions / conditions / boucles / listes, avec un exercice « relier » et un « remettre en ordre » ; partie 2 `python-tests` (en autonomie, ~45 min) spécification, `assert`, tests, bugs typiques. Mêmes exercices qu’avant, répartis ; ajouts : `vocabulaire`, `compte-a-rebours`, `eval-for-while`, `bugs-remedes`.
 
 ### Reste à faire / prochaine session
 1. **Déployer Release A sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.

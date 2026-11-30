@@ -71,7 +71,7 @@ export function SettingsPage() {
         </h2>
         <p className="text-sm text-muted">
           Contenu actuel : {Object.keys(state.stations).length} station(s) ouverte(s), {Object.keys(state.exercises).length} exercice(s) tenté(s),{' '}
-          {totalXp(state)} XP, diagnostic {state.diagnostic.firstCompletedAt ? 'terminé' : 'non terminé'}.
+          {totalXp(state)} XP, échauffement {state.diagnostic.firstCompletedAt ? 'terminé' : 'non terminé'}.
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-primary" onClick={download}>
@@ -154,7 +154,7 @@ export function SettingsPage() {
         <h2 id="reset-title" className="flex items-center gap-2 text-lg font-semibold">
           <Trash2 className="size-5 text-bad" aria-hidden="true" /> Réinitialiser
         </h2>
-        <p className="text-sm text-muted">Efface toute la progression de ce navigateur (XP, exercices, diagnostic, brouillons de code). Exporte-la d’abord si besoin.</p>
+        <p className="text-sm text-muted">Efface toute la progression de ce navigateur (XP, exercices, échauffement, brouillons de code). Exporte-la d’abord si besoin.</p>
         {confirmReset ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm">Tout effacer définitivement ?</span>

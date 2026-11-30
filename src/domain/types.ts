@@ -58,7 +58,32 @@ export interface CodeExercise extends ExerciseBase {
   tests: CodeTest[]
 }
 
-export type Exercise = QcmExercise | ShortExercise | CodeExercise
+/** Put items back in order (drag and drop or ↑/↓). `items` is the correct order. */
+export interface OrderExercise extends ExerciseBase {
+  kind: 'order'
+  items: string[]
+  /** Items are code lines (monospace, leading spaces kept). */
+  mono?: boolean
+}
+
+/** Link each left element to its partner. `pairs[i] = [left, right]`. */
+export interface MatchExercise extends ExerciseBase {
+  kind: 'match'
+  pairs: [string, string][]
+  /** Column headings. */
+  columns?: [string, string]
+}
+
+/** Drop each item into the right box. `items[i].box` indexes `boxes`. */
+export interface SortExercise extends ExerciseBase {
+  kind: 'sort'
+  boxes: string[]
+  items: { text: string; box: number }[]
+}
+
+export type InteractiveExercise = OrderExercise | MatchExercise | SortExercise
+
+export type Exercise = QcmExercise | ShortExercise | CodeExercise | InteractiveExercise
 
 export interface Definition {
   term: string
@@ -145,6 +170,8 @@ export const SECTION_LABELS: Record<SectionId, string> = {
 // ---------- Progress ----------
 
 export type ExerciseKind = Exercise['kind']
+
+export const EXERCISE_KINDS: readonly ExerciseKind[] = ['qcm', 'short', 'code', 'order', 'match', 'sort']
 
 export interface ExerciseProgress {
   kind: ExerciseKind

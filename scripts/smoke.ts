@@ -87,11 +87,11 @@ try {
 
   console.log('Parcours de démonstration :')
 
-  await step('Premier lancement : zéros et diagnostic recommandé', async () => {
+  await step('Premier lancement : zéros et échauffement recommandé', async () => {
     await page.goto(BASE, { waitUntil: 'networkidle0' })
-    await expectText(page, 'Commence par le diagnostic')
+    await expectText(page, 'Commence par l’échauffement')
     await expectText(page, '0 XP')
-    await expectText(page, /0\s*\/ 3 stations/)
+    await expectText(page, /0\s*\/ 4 stations/)
     await expectText(page, 'Aucune évaluation finale passée')
     await expectText(page, /0 jour d’affilée/)
     await page.screenshot({ path: `${OUT}/01-dashboard-vide.png`, fullPage: true })
@@ -100,7 +100,8 @@ try {
   await step('Navigation : aucun lien mort', async () => {
     for (const [hash, needle] of [
       ['#/parcours', 'Le parcours'],
-      ['#/diagnostic', 'Diagnostic'],
+      ['#/echauffement', 'Échauffement'],
+      ['#/diagnostic', 'Échauffement'],
       ['#/reglages', 'Ma progression'],
       ['#/station/recursivite', 'pas encore disponible'],
       ['#/nimporte-quoi', 'Page introuvable'],
@@ -200,8 +201,17 @@ try {
       await card.evaluate((el) => el.scrollIntoView({ block: 'center' }))
       const radio = await card.$('input[type=radio]')
       const code = await card.$('.cm-content')
+      const pool = await card.$('[data-box="pool"]')
       if (radio) await radio.click()
-      else if (!code) await (await card.$('input'))!.type('3')
+      else if (pool) {
+        // Sort exercise: tap each chip, then the first box.
+        for (let k = 0; k < 20; k++) {
+          const chip = await card.$('[data-box="pool"] li button')
+          if (!chip) break
+          await chip.click()
+          await clickText(page, 'button', 'Placer ici')
+        }
+      } else if (!code) await (await card.$('input'))!.type('3')
       for (const b of await card.$$('button')) {
         const t = await b.evaluate((el) => (el as HTMLElement).innerText.trim())
         if (t === 'Valider' || t === 'Valider ma réponse') {
@@ -217,23 +227,47 @@ try {
     await page.reload({ waitUntil: 'networkidle0' })
     await expectText(page, 'station terminée')
     await page.goto(BASE, { waitUntil: 'networkidle0' })
-    await expectText(page, /1\s*\/ 3 stations/)
+    await expectText(page, /1\s*\/ 4 stations/)
     await expectText(page, 'solution consultée')
   })
 
-  await step('Diagnostic : terminé → rapport, XP une fois, recommandation mise à jour', async () => {
-    await page.goto(BASE + '#/diagnostic', { waitUntil: 'networkidle0' })
-    await clickText(page, 'label', '3 et 2')
-    await clickText(page, 'label', 'Je ne sais pas', 1)
-    await clickText(page, 'button', 'Terminer le diagnostic')
-    await clickText(page, 'button', 'Oui, terminer')
-    await expectText(page, 'Bilan par notion')
-    await expectText(page, 'À consolider')
-    await page.screenshot({ path: `${OUT}/04-diagnostic-rapport.png`, fullPage: true })
+  await step('Échauffement : mini-jeux, glisser-déposer, carte de départ, XP une fois', async () => {
+    await page.goto(BASE + '#/echauffement', { waitUntil: 'networkidle0' })
+    await clickText(page, 'button', 'C’est parti')
+    await expectText(page, 'Mini-défi 1')
+    // Drag the first label of the ordering game to the bottom with the mouse.
+    const firstBefore = await page.$eval('ol li', (el) => (el as HTMLElement).innerText)
+    const items = await page.$$('ol li')
+    const a = (await items[0].boundingBox())!
+    const b = (await items[items.length - 1].boundingBox())!
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 })
+    await page.mouse.up()
+    const firstAfter = await page.$eval('ol li', (el) => (el as HTMLElement).innerText)
+    if (firstAfter === firstBefore) throw new Error('le glisser-déposer n’a rien déplacé')
+    await page.screenshot({ path: `${OUT}/04-echauffement-ordre.png`, fullPage: true })
+    await clickText(page, 'button', /^Valider$/)
+    await expectText(page, 'Voici l’idée')
+    await clickText(page, 'button', 'Suivant')
+    await clickText(page, 'label', 'une fonction')
+    await clickText(page, 'button', /^Valider$/)
+    await expectText(page, 'Bien vu')
+    for (let i = 0; i < 40; i++) {
+      const t = await text(page)
+      if (t.includes('Voir ma carte de départ')) break
+      if (t.includes('Suivant')) await clickText(page, 'button', 'Suivant')
+      else await clickText(page, 'button', 'Je ne sais pas encore')
+      await new Promise((r) => setTimeout(r, 80))
+    }
+    await clickText(page, 'button', 'Voir ma carte de départ')
+    await expectText(page, 'carte de départ')
+    await expectText(page, 'À découvrir ensemble')
+    await page.screenshot({ path: `${OUT}/04-echauffement-carte.png`, fullPage: true })
     await page.goto(BASE, { waitUntil: 'networkidle0' })
     const t = await text(page)
-    if (t.includes('Commence par le diagnostic')) throw new Error('la recommandation n’a pas changé')
-    await expectText(page, 'Recommandé par ton diagnostic')
+    if (t.includes('Commence par l’échauffement')) throw new Error('la recommandation n’a pas changé')
+    await expectText(page, 'Conseillé par ton échauffement')
   })
 
   await step('Export / import : aller-retour', async () => {
@@ -254,7 +288,7 @@ try {
       ['#/parcours', 'mobile-parcours'],
       ['#/station/recherche-tri/visuels', 'mobile-visuels'],
       ['#/station/python-bases/guides', 'mobile-guides'],
-      ['#/diagnostic', 'mobile-diagnostic'],
+      ['#/echauffement', 'mobile-echauffement'],
     ]) {
       await m.goto(BASE + hash, { waitUntil: 'networkidle0' })
       const w = await m.evaluate(() => document.documentElement.scrollWidth)

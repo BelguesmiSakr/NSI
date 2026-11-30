@@ -109,7 +109,7 @@ export function DashboardPage() {
               </ul>
             </div>
           ) : (
-            <EmptyState>{next.kind === 'diagnostic' ? 'Les objectifs apparaîtront après le diagnostic.' : 'Aucun objectif en cours.'}</EmptyState>
+            <EmptyState>{next.kind === 'diagnostic' ? 'Les objectifs apparaîtront après l’échauffement.' : 'Aucun objectif en cours.'}</EmptyState>
           )}
         </Panel>
 
@@ -140,18 +140,18 @@ export function DashboardPage() {
             <EmptyState>
               {state.diagnostic.lastReport
                 ? 'Rien à revoir pour l’instant.'
-                : 'Les recommandations apparaîtront après le diagnostic et tes premiers exercices.'}
+                : 'Les recommandations apparaîtront après l’échauffement et tes premiers exercices.'}
             </EmptyState>
           ) : (
             <div className="space-y-4 text-sm">
               {weak.length > 0 && (
                 <div>
-                  <p className="mb-1 font-semibold">Notions à consolider (diagnostic)</p>
+                  <p className="mb-1 font-semibold">À découvrir (d’après l’échauffement)</p>
                   <ul className="flex flex-wrap gap-1.5">
                     {weak.map((t) => (
                       <li key={t}>
                         {LESSONS[t] ? (
-                          <Link to={`/station/${t}`} className="chip border-warn/50 text-warn hover:bg-warn/10">
+                          <Link to={`/station/${t}`} className="chip border-violet/50 text-violet hover:bg-violet/10">
                             {tagLabel(t)}
                           </Link>
                         ) : (
@@ -198,15 +198,15 @@ function NextCard({ next }: { next: ReturnType<typeof nextActivity> }) {
   let to: string | null
   let cta: string
   if (next.kind === 'diagnostic') {
-    title = 'Commence par le diagnostic'
-    text = 'Une vingtaine de questions rapides et trois petits codes, sans note, pour savoir par où commencer. Réponds « Je ne sais pas » sans hésiter : c’est fait pour ça.'
-    to = '/diagnostic'
-    cta = 'Lancer le diagnostic'
+    title = 'Commence par l’échauffement'
+    text = 'Une quinzaine de mini-jeux tirés de la vie courante, environ 10 minutes, sans note : juste pour savoir par où commencer.'
+    to = '/echauffement'
+    cta = 'C’est parti'
   } else if (next.kind === 'station') {
     title = stationMeta(next.id)?.title ?? next.id
     text =
       next.reason === 'weak'
-        ? 'Recommandé par ton diagnostic : cette notion est à consolider.'
+        ? 'Conseillé par ton échauffement : c’est une bonne porte d’entrée.'
         : 'Prochaine station du parcours.'
     to = `/station/${next.id}`
     cta = 'Y aller'

@@ -5,12 +5,13 @@ import type {
   DiagAnswer,
   DiagnosticProgress,
   DiagnosticReport,
+  ExerciseKind,
   ExerciseProgress,
   ProgressState,
   SectionId,
   StationProgress,
 } from './types.ts'
-import { SECTION_IDS } from './types.ts'
+import { EXERCISE_KINDS, SECTION_IDS } from './types.ts'
 import { emptyProgress } from './progress.ts'
 
 export interface ProgressRepository {
@@ -70,7 +71,8 @@ function parseStation(v: unknown): StationProgress | undefined {
 
 function parseExercise(v: unknown): ExerciseProgress | undefined {
   if (!isObj(v)) return undefined
-  const kind = v.kind === 'qcm' || v.kind === 'short' || v.kind === 'code' ? v.kind : 'qcm'
+  const kind: ExerciseKind =
+    typeof v.kind === 'string' && (EXERCISE_KINDS as readonly string[]).includes(v.kind) ? (v.kind as ExerciseKind) : 'qcm'
   return {
     kind,
     attempts: num(v.attempts),
