@@ -8,6 +8,7 @@ import { GrowthChart } from './GrowthChart.tsx'
 import { SocViz } from './SocViz.tsx'
 import { SchedulerViz } from './SchedulerViz.tsx'
 import { DeadlockViz, ProcessStatesViz } from './ProcessViz.tsx'
+import { PcVsSoc, TempsHotel } from './SystemDiagrams.tsx'
 import { parseNumbers, traceLeapYear, traceSum } from './frames.ts'
 import type { VisualId } from './ids.ts'
 
@@ -37,6 +38,8 @@ const RENDER: Record<VisualId, () => ReactNode> = {
   'etats-processus': () => <ProcessStatesViz />,
   ordonnancement: () => <SchedulerViz />,
   interblocage: () => <DeadlockViz />,
+  'pc-vs-soc': () => <PcVsSoc />,
+  'temps-hotel': () => <TempsHotel />,
 }
 
 export function Visual({ id, caption }: { id: string; caption?: string }) {

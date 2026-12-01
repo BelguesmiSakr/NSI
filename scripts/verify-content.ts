@@ -6,6 +6,7 @@ import { LESSONS } from '../src/content/index.ts'
 import { DIAGNOSTIC_QUESTIONS } from '../src/content/diagnostic.ts'
 import { STATIONS } from '../src/content/registry.ts'
 import { isVisualId } from '../src/visuals/ids.ts'
+import { isIconName } from '../src/content/icons.ts'
 import { NodePython } from './py-node.ts'
 
 const errors: string[] = []
@@ -18,6 +19,23 @@ function checkBlocks(where: string, blocks: Block[]) {
     if ((b.t === 'p' || b.t === 'h' || b.t === 'callout') && !b.text.trim()) err(where, 'bloc de texte vide')
     if (b.t === 'list' && b.items.length === 0) err(where, 'liste vide')
     if (b.t === 'table' && b.rows.some((r) => r.length !== b.head.length)) err(where, 'ligne de tableau de mauvaise taille')
+    const icons: (string | undefined)[] = []
+    if (b.t === 'cards') {
+      if (b.items.length === 0) err(where, 'cartes vides')
+      for (const c of b.items) {
+        icons.push(c.icon)
+        if (!c.icon && !c.letter) err(where, `carte "${c.title}" sans icône ni lettre`)
+      }
+    }
+    if (b.t === 'versus') icons.push(b.left.icon, b.right.icon)
+    if (b.t === 'flow') {
+      if (b.steps.length < 2) err(where, 'flux de moins de deux étapes')
+      icons.push(...b.steps.map((s) => s.icon))
+    }
+    if (b.t === 'mapping' && b.rows.length === 0) err(where, 'correspondance vide')
+    if (b.t === 'timeline' && b.items.length === 0) err(where, 'frise vide')
+    if (b.t === 'key' && !b.text.trim()) err(where, 'idée clé vide')
+    for (const ic of icons) if (ic !== undefined && !isIconName(ic)) err(where, `icône inconnue "${ic}"`)
   }
 }
 

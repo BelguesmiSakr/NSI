@@ -1,5 +1,6 @@
 // Domain types shared by content, progress logic and UI.
 // Erasable syntax only: no enums, no namespaces, no parameter properties.
+import type { IconName } from '../content/icons.ts'
 
 // ---------- Content ----------
 
@@ -11,6 +12,48 @@ export type Block =
   | { t: 'callout'; tone: 'info' | 'tip' | 'warn'; title?: string; text: string }
   | { t: 'table'; head: string[]; rows: string[][]; caption?: string }
   | { t: 'visual'; id: string; caption?: string }
+  // ---- Visual blocks (lighter than text: icons, schemas, comparisons) ----
+  /** Grid of icon cards. `letter` shows a big initial instead of an icon (acrostics). */
+  | { t: 'cards'; cols?: 2 | 3 | 4; items: CardItem[] }
+  /** Two panels face to face with a "VS" badge. */
+  | { t: 'versus'; left: VersusSide; right: VersusSide }
+  /** Steps joined by arrows (left to right, top to bottom on mobile). */
+  | { t: 'flow'; steps: { icon?: IconName; title: string; text?: string; tone?: Tone }[]; caption?: string }
+  /** "This corresponds to that": two columns joined by arrows. */
+  | { t: 'mapping'; head: [string, string]; rows: [string, string][] }
+  /** Dated milestones. */
+  | { t: 'timeline'; items: { date: string; title: string; text?: string }[] }
+  /** A tree drawn as a diagram (parent above, children below). */
+  | { t: 'tree'; root: TreeNode; caption?: string }
+  /** The one idea to keep from a part (lightbulb banner). */
+  | { t: 'key'; text: string }
+
+export type Tone = 'signal' | 'violet' | 'xp' | 'ok' | 'bad' | 'warn'
+
+export interface CardItem {
+  icon?: IconName
+  letter?: string
+  title: string
+  text: string
+  tone?: Tone
+  /** Small label in the corner (e.g. "préemptif"). */
+  badge?: string
+}
+
+export interface VersusSide {
+  title: string
+  subtitle?: string
+  icon?: IconName
+  tone?: Tone
+  items: string[]
+}
+
+export interface TreeNode {
+  label: string
+  sub?: string
+  tone?: Tone
+  children?: TreeNode[]
+}
 
 export interface ExerciseBase {
   id: string

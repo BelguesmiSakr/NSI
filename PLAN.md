@@ -247,6 +247,13 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 - Visuels : `soc-smartphone` (blocs cliquables + scénarios qui allument/éteignent les blocs), `etats-processus` (histoire d’un processus pas à pas), `ordonnancement` (simulateur FIFO / SJF / SJF préemptif / tourniquet / priorités, processus saisissables pour vérifier la fiche, temps révélés à la demande ; moteur pur `src/visuals/scheduling.ts`, testé sur les chiffres du cours et le bac 2022), `interblocage` (graphe d’allocation, 2 scénarios).
 - Ton « mémo » demandé par Sakr : analogies (studio étudiant, console et manette, hôtel pour les temps), moyens mnémotechniques (« les 3 C », « Et Rien Ne Circule » pour Coffman). Les exercices de code utilisent des données différentes de la fiche du lycée.
 
+### Cours plus visuels (1er déc. 2026, retour de Sakr : « trop de texte »)
+- **Nouveaux blocs de contenu**, utilisables dans toutes les leçons (`src/domain/types.ts`, rendu `src/components/RichBlocks.tsx`) : `cards` (cartes à icône ou à lettre, badge optionnel), `versus` (deux panneaux face à face), `flow` (étapes reliées par des flèches), `mapping` (correspondance A → B), `timeline` (frise datée), `tree` (arbre dessiné), `key` (idée clé avec ampoule). Icônes par nom, liste fermée dans `src/content/icons.ts` (vérifiée par `verify:content`).
+- **Panneaux numérotés** : un titre « N. … » dans un cours ouvre automatiquement un panneau coloré avec pastille numérotée (s’applique aussi aux anciennes leçons).
+- Schémas : `pc-vs-soc` (grande maison / studio) et `temps-hotel` (séjour, attente, latence sur une frise).
+- `architecture` et `os-processus` : introduction et cours réécrits avec ces blocs ; les visuels « états » et « interblocage » sont maintenant dans le cours, la section Exemples visuels du chapitre 6 garde le simulateur + un récapitulatif.
+- Règle de rédaction à garder : une idée = un bloc visuel + une phrase ; un 💡 `key` par partie ; les tableaux seulement pour des données chiffrées.
+
 ### Reste à faire / prochaine session
 1. **Déployer Release A sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.
 2. Relecture du contenu des 3 leçons par Sakr ; test sur l'appareil de l'élève.

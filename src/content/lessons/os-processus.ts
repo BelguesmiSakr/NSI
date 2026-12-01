@@ -17,81 +17,126 @@ export const osProcessus: Lesson = {
   ],
 
   intro: [
-    { t: 'p', text: 'Imagine **une seule console** et cinq copains qui veulent tous jouer. Il faut quelqu’un pour décider qui prend la manette, combien de temps, et dans quel ordre. Sur ton ordinateur, c’est pareil : des dizaines de programmes veulent le processeur « en même temps », et c’est le **système d’exploitation** qui arbitre.' },
-    { t: 'list', items: [
-      'Les copains qui veulent jouer, ce sont les **processus**.',
-      'La manette, c’est le **processeur** (un cœur = une manette).',
-      'Le copain qui distribue la manette, c’est l’**ordonnanceur**.',
-      'Et si deux copains se bloquent mutuellement (l’un a la manette, l’autre le jeu, aucun ne lâche rien), c’est un **interblocage**.',
+    { t: 'p', text: '**Une seule console, cinq copains** qui veulent tous jouer. Sur ton ordinateur, c’est pareil : des dizaines de programmes veulent le processeur « en même temps ».' },
+    { t: 'cards', cols: 2, items: [
+      { icon: 'Users', title: 'Les copains → les processus', text: 'Tous veulent jouer en même temps.', tone: 'violet' },
+      { icon: 'Gamepad2', title: 'La manette → le processeur', text: '1 cœur = 1 manette.', tone: 'signal' },
+      { icon: 'UserCog', title: 'L’arbitre → l’ordonnanceur', text: 'Il décide qui prend la manette, et combien de temps.', tone: 'ok' },
+      { icon: 'Lock', title: 'Le blocage → l’interblocage', text: 'L’un a la manette, l’autre le jeu : personne ne lâche rien.', tone: 'bad' },
     ] },
-    { t: 'callout', tone: 'info', title: 'Au bac', text: 'Ce chapitre tombe souvent à l’écrit : lire un affichage de `ps -aef`, compléter une frise d’ordonnancement, repérer un interblocage dans un graphe. Les exercices de ta fiche sont d’ailleurs « d’après bac 2022 ».' },
+    { t: 'key', text: 'Le **système d’exploitation** (Linux, Windows, Android…) est l’arbitre : il partage le processeur et les ressources entre tous les programmes.' },
+    { t: 'callout', tone: 'info', title: 'Au bac', text: 'Lire un `ps -aef`, compléter une frise d’ordonnancement, repérer un interblocage dans un graphe : ce chapitre tombe souvent à l’écrit.' },
   ],
 
   course: [
     { t: 'h', text: '1. Programme ou processus ?' },
-    { t: 'p', text: 'Un **programme** est une recette écrite sur papier : un fichier, immobile. Un **processus** est la recette **en train d’être cuisinée** : un programme en cours d’exécution, avec sa zone mémoire, ses fichiers ouverts et un état qui évolue. Deux fenêtres de navigateur = un seul programme, mais deux processus.' },
-    { t: 'p', text: 'Un processus est toujours créé par un autre processus, son **parent** (sous Linux, par l’appel système `fork`). Seul le tout premier, lancé au démarrage (`init` ou `systemd`), n’a pas de parent : les processus forment donc un **arbre**, comme un arbre généalogique. Chaque processus a :' },
-    { t: 'list', items: [
-      'un **PID** (*Process IDentifier*) : son numéro unique ;',
-      'un **PPID** (*Parent PID*) : le PID de son parent ;',
-      'un **UID** : l’utilisateur qui l’a lancé.',
+    { t: 'versus',
+      left: { title: 'Programme', subtitle: 'la recette écrite', icon: 'FileCode', tone: 'violet', items: [
+        'Un **fichier**, immobile, sur le disque',
+        'Exemple : le fichier de Firefox',
+      ] },
+      right: { title: 'Processus', subtitle: 'la recette en train de cuire', icon: 'CookingPot', tone: 'signal', items: [
+        'Un programme **en cours d’exécution**',
+        'Sa mémoire, ses fichiers ouverts, un **état**',
+        '2 fenêtres de Firefox = **2 processus**',
+      ] },
+    },
+    { t: 'p', text: 'Chaque processus est créé par un **parent** (appel système `fork`). Seul le premier, `systemd` (ou `init`), n’a pas de parent : les processus forment un **arbre généalogique**.' },
+    { t: 'tree', root: { label: 'systemd', sub: 'PID 1', tone: 'ok', children: [
+      { label: 'gnome-shell', sub: 'PID 640', children: [
+        { label: 'firefox', sub: 'PID 812', children: [{ label: 'onglet', sub: 'PID 830' }] },
+        { label: 'terminal', sub: 'PID 815', children: [
+          { label: 'bash', sub: 'PID 820', tone: 'violet', children: [
+            { label: 'python3 jeu.py', sub: 'PID 901', tone: 'warn' },
+            { label: 'ps -aef', sub: 'PID 902', tone: 'warn' },
+          ] },
+        ] },
+      ] },
+    ] }, caption: 'Le parent est au-dessus de ses enfants. `python3 jeu.py` a pour PPID 820 : son parent est `bash`.' },
+    { t: 'cards', cols: 3, items: [
+      { letter: '#', title: 'PID', text: 'Son numéro unique.', tone: 'signal' },
+      { icon: 'Users', title: 'PPID', text: 'Le PID de son **parent**.', tone: 'violet' },
+      { icon: 'UserCog', title: 'UID', text: 'L’utilisateur qui l’a lancé.', tone: 'xp' },
     ] },
-    { t: 'table', head: ['Commande Linux', 'Ce qu’elle fait'], rows: [
-      ['`ps -aef`', 'Liste tous les processus avec UID, PID, PPID, heure de lancement (STIME), temps processeur (TIME) et commande (CMD).'],
-      ['`top`', 'Liste les processus en temps réel, les plus gourmands en haut.'],
-      ['`sleep 300 &`', 'Lance un processus qui attend 300 s, **en arrière-plan** (grâce au `&`).'],
-      ['`kill 92`', 'Arrête le processus de PID 92.'],
+    { t: 'cards', cols: 2, items: [
+      { icon: 'Terminal', title: '`ps -aef`', text: 'Liste **tous** les processus (UID, PID, PPID, CMD…).', tone: 'ok' },
+      { icon: 'Terminal', title: '`top`', text: 'En temps réel, les plus gourmands en haut.', tone: 'ok' },
+      { icon: 'Terminal', title: '`sleep 300 &`', text: 'Le `&` lance le processus **en arrière-plan**.', tone: 'ok' },
+      { icon: 'Terminal', title: '`kill 92`', text: 'Arrête le processus de PID 92.', tone: 'bad' },
     ] },
-    { t: 'code', code: `UID    PID  PPID  CMD
-eleve  815   640  terminal
-eleve  820   815  bash
-eleve  901   820  python3 jeu.py`, caption: 'python3 jeu.py a pour PPID 820 : son parent est bash, lui-même enfant du terminal (815). Pour l’arrêter : kill 901.' },
-    { t: 'callout', tone: 'tip', title: 'Méthode pour lire un ps -aef', text: 'Pour trouver le **parent** d’un processus : lis sa colonne PPID, puis cherche ce numéro dans la colonne **PID**. Pour trouver ses **enfants** : cherche son PID dans la colonne **PPID**.' },
+    { t: 'flow', steps: [
+      { icon: 'Search', title: 'Trouve la ligne', text: 'du processus', tone: 'signal' },
+      { icon: 'Users', title: 'Lis son PPID', text: 'ex. 820', tone: 'violet' },
+      { icon: 'ListOrdered', title: 'Cherche 820', text: 'dans la colonne PID', tone: 'violet' },
+      { icon: 'Crown', title: 'C’est son parent !', text: 'ici bash', tone: 'ok' },
+    ], caption: 'Lire un `ps -aef`. Pour trouver les **enfants**, fais l’inverse : cherche son PID dans la colonne PPID.' },
 
     { t: 'h', text: '2. Les trois états d’un processus' },
-    { t: 'table', head: ['État', 'Ce que ça veut dire', 'À la console'], rows: [
-      ['**Prêt**', 'Il attend seulement le processeur.', 'Tu fais la queue pour la manette.'],
-      ['**Élu**', 'Il est en cours d’exécution.', 'Tu as la manette, tu joues.'],
-      ['**Bloqué**', 'Il attend une ressource (clavier, disque, réseau…).', 'Tu es parti chercher ton chargeur : même si on te tend la manette, tu ne peux pas jouer.'],
+    { t: 'cards', cols: 3, items: [
+      { icon: 'Hourglass', title: 'Prêt', text: 'Il n’attend que le processeur. **Tu fais la queue pour la manette.**', tone: 'xp' },
+      { icon: 'Play', title: 'Élu', text: 'Il s’exécute. **Tu joues.**', tone: 'ok' },
+      { icon: 'CirclePause', title: 'Bloqué', text: 'Il attend une ressource (clavier, disque, réseau). **Tu cherches ton chargeur.**', tone: 'bad' },
     ] },
-    { t: 'list', items: [
-      '**Prêt → Élu** : l’ordonnanceur le choisit.',
-      '**Élu → Prêt** : l’ordonnanceur le suspend (fin du quantum de temps).',
-      '**Élu → Bloqué** : il demande une ressource indisponible.',
-      '**Bloqué → Prêt** : la ressource est disponible.',
-    ] },
-    { t: 'callout', tone: 'warn', title: 'Le piège n°1', text: '**Bloqué → Élu directement : JAMAIS.** Quand ton chargeur est trouvé, tu ne reprends pas la manette des mains de ton copain : tu retournes faire la queue (Prêt). De même, **Prêt → Bloqué** est impossible : il faut être en train de s’exécuter pour demander une ressource.' },
-    { t: 'p', text: 'Sur un processeur à **4 cœurs**, au plus **4 processus** peuvent être élus au même instant (un par cœur).' },
+    { t: 'visual', id: 'etats-processus', caption: 'Avance pas à pas : suis un processus de sa création à sa fin.' },
+    { t: 'callout', tone: 'warn', title: 'Le piège n°1', text: '**Bloqué → Élu : JAMAIS.** Chargeur trouvé ? Tu retournes faire la queue (Prêt). Et **Prêt → Bloqué** est impossible : il faut s’exécuter pour demander une ressource.' },
+    { t: 'key', text: '4 cœurs = au plus **4 processus élus** au même instant (un par cœur).' },
 
     { t: 'h', text: '3. L’ordonnancement' },
-    { t: 'p', text: 'Sur un cœur, un seul processus s’exécute à la fois. Le système les fait alterner très vite : l’**ordonnanceur** choisit à chaque instant quel processus prêt est élu. Les processus prêts attendent dans une **file**. Pour reprendre plus tard un processus interrompu, le système sauvegarde son état (registres, prochaine instruction…) : c’est la **commutation de contexte**.' },
-    { t: 'p', text: 'Un ordonnancement est **préemptif** si l’ordonnanceur peut **interrompre** un processus avant sa fin pour en élire un autre (on t’arrache la manette) ; sinon il est **non préemptif**.' },
-    { t: 'table', head: ['Algorithme', 'Principe', 'Type'], rows: [
-      ['Premier arrivé, premier servi (**FIFO**)', 'Le processus en tête de file s’exécute jusqu’au bout.', 'Non préemptif'],
-      ['Plus court d’abord (**SJF**)', 'On exécute jusqu’au bout le processus prêt le plus court.', 'Non préemptif'],
-      ['**Tourniquet** (Round Robin)', 'Chacun s’exécute au plus un **quantum** de temps, puis retourne en fin de file s’il n’a pas fini.', 'Préemptif'],
-      ['**Priorités**', 'On exécute toujours le processus prêt le plus prioritaire.', 'Préemptif'],
+    { t: 'flow', steps: [
+      { icon: 'ListOrdered', title: 'File des prêts', text: 'ils font la queue', tone: 'xp' },
+      { icon: 'UserCog', title: 'Ordonnanceur', text: 'choisit l’élu', tone: 'ok' },
+      { icon: 'Cpu', title: 'Processeur', text: 'exécute l’élu', tone: 'signal' },
+      { icon: 'Repeat', title: 'Commutation de contexte', text: 'sauvegarde l’état de l’interrompu', tone: 'violet' },
     ] },
-    { t: 'h', text: 'Les trois temps à calculer (l’hôtel)' },
-    { t: 'table', head: ['Temps', 'Formule', 'À l’hôtel'], rows: [
-      ['**Séjour**', 'instant de fin − instant d’arrivée', 'Du check-in au check-out : tout ton séjour.'],
-      ['**Attente**', 'temps de séjour − durée d’exécution', 'Ton séjour, moins le temps où on s’occupait vraiment de toi.'],
-      ['**Latence**', 'instant du 1er passage sur le processeur − instant d’arrivée', 'Le temps avant d’être servi pour la toute première fois.'],
+    { t: 'cards', cols: 2, items: [
+      { icon: 'ListOrdered', title: 'FIFO', text: 'Premier arrivé, premier servi : la tête de file va jusqu’au bout.', tone: 'violet', badge: 'non préemptif' },
+      { icon: 'Zap', title: 'Plus court d’abord (SJF)', text: 'Le plus court des prêts, jusqu’au bout.', tone: 'violet', badge: 'non préemptif' },
+      { icon: 'RotateCw', title: 'Tourniquet', text: 'Chacun un **quantum** de temps, puis retour en fin de file.', tone: 'signal', badge: 'préemptif' },
+      { icon: 'Crown', title: 'Priorités', text: 'Toujours le plus prioritaire d’abord.', tone: 'signal', badge: 'préemptif' },
     ] },
-    { t: 'p', text: '**Exemple du cours** : P1 (durée 4, arrivée 0), P2 (durée 3, arrivée 1), P3 (durée 1, arrivée 2). Pour le tourniquet, quand un processus arrive au moment où un autre est suspendu, le nouveau est enfilé en premier.' },
+    { t: 'key', text: '**Préemptif** = l’ordonnanceur peut **interrompre** un processus avant sa fin (on t’arrache la manette).' },
+    { t: 'h', text: 'Les trois temps : l’hôtel' },
+    { t: 'visual', id: 'temps-hotel' },
+    { t: 'cards', cols: 3, items: [
+      { icon: 'Hotel', title: 'Séjour', text: '**fin − arrivée** : du check-in au check-out.', tone: 'violet' },
+      { icon: 'Hourglass', title: 'Attente', text: '**séjour − durée** : les zones hachurées.', tone: 'warn' },
+      { icon: 'Timer', title: 'Latence', text: '**1er passage − arrivée** : avant ta 1re bouchée.', tone: 'signal' },
+    ] },
+    { t: 'p', text: '**Exemple du cours** : P1 (durée 4, arrivée 0), P2 (durée 3, arrivée 1), P3 (durée 1, arrivée 2).' },
     { t: 'table', head: ['Algorithme', 'Fin P1 / P2 / P3', 'Séjour moyen', 'Attente moyenne'], rows: [
       ['FIFO', '4 / 7 / 8', '(4 + 6 + 6) / 3 ≈ 5,3', '(0 + 3 + 5) / 3 ≈ 2,7'],
       ['Tourniquet (quantum 1)', '8 / 7 / 4', '(8 + 6 + 2) / 3 ≈ 5,3', '(4 + 3 + 1) / 3 ≈ 2,7'],
     ] },
-    { t: 'p', text: 'Même moyenne, mais avec le tourniquet le petit P3 termine à t = 4 au lieu de t = 8 : le système **paraît plus réactif**. Rejoue cet exemple pas à pas dans les **Exemples visuels**.' },
-    { t: 'callout', tone: 'tip', title: 'Méthode pour une frise', text: 'À chaque instant t : 1) ajoute en fin de file les processus qui arrivent ; 2) si le quantum est fini, remets le processus en cours en fin de file (après les nouveaux) ; 3) élis celui que l’algorithme désigne. Écris l’état de la file à chaque étape : c’est là qu’on se trompe.' },
+    { t: 'key', text: 'Même moyenne, mais avec le tourniquet le petit P3 finit à t = 4 au lieu de 8 : le système **paraît plus réactif**.' },
+    { t: 'flow', steps: [
+      { icon: 'LogIn', title: '1. Arrivées', text: 'en fin de file', tone: 'ok' },
+      { icon: 'RotateCw', title: '2. Quantum fini ?', text: 'l’élu repasse en fin de file, après les nouveaux', tone: 'warn' },
+      { icon: 'Play', title: '3. Élire', text: 'selon l’algorithme', tone: 'signal' },
+      { icon: 'ScrollText', title: '4. Noter la file', text: 'à chaque instant', tone: 'violet' },
+    ], caption: 'La méthode pour remplir une frise, à chaque instant t. Entraîne-toi avec le simulateur (Exemples visuels).' },
 
     { t: 'h', text: '4. L’interblocage' },
-    { t: 'p', text: 'Pour utiliser une ressource, un processus la **demande**, l’**utilise** puis la **libère**. Beaucoup de ressources ne servent qu’à un processus à la fois : un processus qui demande une ressource occupée passe à l’état **bloqué**.' },
-    { t: 'p', text: '**Exemple** : P1 a obtenu R1 (un fichier) et demande R2 (l’imprimante). P2 a obtenu R2 et demande R1. P1 attend P2, qui attend P1 : **aucun ne pourra jamais avancer**. C’est comme deux voitures face à face dans une rue étroite, qui refusent toutes les deux de reculer.' },
-    { t: 'p', text: 'On le voit sur le **graphe d’allocation** : R → P (trait plein) = « P a obtenu R » ; P → R (pointillés) = « P demande R ». Si chaque ressource existe en un seul exemplaire : **interblocage ⇔ le graphe contient un cycle**.' },
-    { t: 'callout', tone: 'info', title: 'Les 4 conditions de Coffman : « Et Rien Ne Circule »', text: '**E**xclusion mutuelle (une ressource = un seul processus) · **R**étention et attente (on garde une ressource en en demandant une autre) · **N**on-préemption (on ne peut pas reprendre une ressource de force) · attente **C**irculaire. L’interblocage exige les quatre à la fois.' },
-    { t: 'p', text: 'Pour l’éviter, il suffit de **casser une condition** : demander les ressources **toujours dans le même ordre** (plus d’attente circulaire), demander toutes ses ressources d’un coup, ou en dernier recours arrêter un des processus.' },
+    { t: 'flow', steps: [
+      { icon: 'Hand', title: 'Demander', tone: 'xp' },
+      { icon: 'Play', title: 'Utiliser', tone: 'signal' },
+      { icon: 'Unlock', title: 'Libérer', tone: 'ok' },
+    ], caption: 'La vie d’une ressource. Ressource occupée ? Le processus qui la demande passe à l’état **bloqué**.' },
+    { t: 'p', text: 'P1 tient le fichier R1 et veut l’imprimante R2 ; P2 tient R2 et veut R1. **Chacun attend l’autre, pour toujours** : deux voitures face à face dans une rue étroite, qui refusent de reculer.' },
+    { t: 'visual', id: 'interblocage' },
+    { t: 'key', text: 'Ressources en un seul exemplaire : **interblocage ⇔ cycle** dans le graphe d’allocation.' },
+    { t: 'p', text: 'Les 4 conditions de Coffman, toutes nécessaires : **« Et Rien Ne Circule »**' },
+    { t: 'cards', cols: 2, items: [
+      { letter: 'E', title: 'Exclusion mutuelle', text: 'Une ressource = un seul processus à la fois.', tone: 'signal' },
+      { letter: 'R', title: 'Rétention et attente', text: 'On garde une ressource en en demandant une autre.', tone: 'violet' },
+      { letter: 'N', title: 'Non-préemption', text: 'On ne peut pas reprendre une ressource de force.', tone: 'xp' },
+      { letter: 'C', title: 'Attente circulaire', text: 'A attend B, qui attend C, qui attend A.', tone: 'bad' },
+    ] },
+    { t: 'p', text: 'Pour l’éviter, il suffit de **casser une condition** :' },
+    { t: 'cards', cols: 3, items: [
+      { icon: 'ListOrdered', title: 'Toujours le même ordre', text: 'R1 puis R2 pour tout le monde : plus d’attente circulaire.', tone: 'ok' },
+      { icon: 'Layers', title: 'Tout demander d’un coup', text: 'Plus de rétention et attente.', tone: 'ok' },
+      { icon: 'Skull', title: 'En dernier recours', text: 'Arrêter un des processus.', tone: 'bad' },
+    ] },
   ],
 
   definitions: [
@@ -118,15 +163,16 @@ eleve  901   820  python3 jeu.py`, caption: 'python3 jeu.py a pour PPID 820 : so
   ],
 
   visuals: [
-    { t: 'h', text: 'La vie d’un processus' },
-    { t: 'p', text: 'Suis un processus de sa naissance à sa fin. Regarde bien ce qui se passe quand il sort de l’état bloqué.' },
-    { t: 'visual', id: 'etats-processus' },
     { t: 'h', text: 'Le simulateur d’ordonnancement' },
-    { t: 'p', text: 'Choisis un algorithme et avance seconde par seconde : la frise se remplit, la file évolue. Tu peux recopier les processus de ta fiche d’exercices pour **vérifier tes frises**, mais calcule d’abord sur papier avant de cliquer sur « Révéler les temps » !' },
+    { t: 'p', text: 'Choisis un algorithme et avance seconde par seconde : la frise se remplit, la file évolue. Recopie les processus de ta fiche d’exercices pour **vérifier tes frises**, mais calcule d’abord sur papier avant de cliquer sur « Révéler les temps » !' },
     { t: 'visual', id: 'ordonnancement', caption: 'Compare FIFO et tourniquet sur l’exemple du cours : même moyenne, mais qui termine en premier ?' },
-    { t: 'h', text: 'Fabrique un interblocage' },
-    { t: 'p', text: 'Scénario 1 : regarde le cycle se former. Scénario 2 : même situation, mais tout le monde demande R1 avant R2.' },
-    { t: 'visual', id: 'interblocage' },
+    { t: 'h', text: 'Le chapitre en un coup d’œil' },
+    { t: 'cards', cols: 2, items: [
+      { icon: 'CookingPot', title: 'Processus', text: 'Un programme qui tourne. PID, PPID : un arbre. `ps`, `top`, `kill`, `&`.', tone: 'signal' },
+      { icon: 'Hourglass', title: 'États', text: 'Prêt ⇄ Élu → Bloqué → Prêt. Jamais Bloqué → Élu.', tone: 'ok' },
+      { icon: 'RotateCw', title: 'Ordonnancement', text: 'FIFO, SJF (non préemptifs) ; tourniquet, priorités (préemptifs). Séjour, attente, latence.', tone: 'warn' },
+      { icon: 'Lock', title: 'Interblocage', text: 'Cycle dans le graphe d’allocation. « Et Rien Ne Circule ». Même ordre pour tous.', tone: 'violet' },
+    ] },
   ],
 
   guided: [
@@ -151,7 +197,7 @@ eleve  901   820  python3 jeu.py`, caption: 'python3 jeu.py a pour PPID 820 : so
       ],
       tags: ['commandes'],
       hints: ['Le `&` à la fin d’une commande la lance en arrière-plan : le terminal reste disponible.'],
-      explanation: '`ps` = *process status*, `top` = le haut du classement des gourmands, `kill` = tuer (arrêter), `&` = arrière-plan.',
+      explanation: '`ps` = « process status », `top` = le haut du classement des gourmands, `kill` = tuer (arrêter), `&` = arrière-plan.',
     },
     {
       kind: 'short', id: 'lire-ps', title: 'Lire un ps -aef',

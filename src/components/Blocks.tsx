@@ -3,6 +3,9 @@ import type { Block } from '../domain/types.ts'
 import { Inline } from './RichText.tsx'
 import { CodeView } from './CodeView.tsx'
 import { Visual } from '../visuals/Visual.tsx'
+import { Cards, Flow, KeyIdea, Mapping, Timeline, Tree, Versus } from './RichBlocks.tsx'
+import { TONE } from './tones.ts'
+import type { Tone } from '../domain/types.ts'
 
 const TONES = {
   info: { icon: Info, cls: 'border-signal/40 bg-signal/5', label: 'Info' },
@@ -10,13 +13,59 @@ const TONES = {
   warn: { icon: TriangleAlert, cls: 'border-warn/50 bg-warn/5', label: 'Attention' },
 } as const
 
+// A heading "N. Title" opens a numbered, coloured panel that holds the blocks up to the next one.
+const NUMBERED = /^(\d+)\.\s+(.*)$/
+const PANEL_TONES: Tone[] = ['signal', 'ok', 'warn', 'violet']
+
+type Group = { kind: 'loose'; blocks: Block[] } | { kind: 'panel'; n: string; title: string; blocks: Block[] }
+
+function group(blocks: Block[]): Group[] {
+  const out: Group[] = []
+  for (const b of blocks) {
+    const m = b.t === 'h' ? NUMBERED.exec(b.text) : null
+    const last = out[out.length - 1]
+    if (m) out.push({ kind: 'panel', n: m[1], title: m[2], blocks: [] })
+    else if (last) last.blocks.push(b)
+    else out.push({ kind: 'loose', blocks: [b] })
+  }
+  return out
+}
+
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="space-y-4 leading-relaxed text-fg/90">
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} />
-      ))}
+    <div className="space-y-5 leading-relaxed text-fg/90">
+      {group(blocks).map((g, i) =>
+        g.kind === 'loose' ? (
+          <div key={i} className="space-y-4">
+            {g.blocks.map((b, j) => (
+              <BlockView key={j} block={b} />
+            ))}
+          </div>
+        ) : (
+          <Panel key={i} n={g.n} title={g.title} blocks={g.blocks} />
+        ),
+      )}
     </div>
+  )
+}
+
+function Panel({ n, title, blocks }: { n: string; title: string; blocks: Block[] }) {
+  const t = TONE[PANEL_TONES[(Number(n) - 1) % PANEL_TONES.length]]
+  return (
+    <section className={`rounded-2xl border ${t.border} bg-navy-900/40 p-4 sm:p-5`}>
+      <h3 className="mb-4 flex items-center gap-3 text-lg font-bold text-fg sm:text-xl">
+        <span className={`flex size-9 shrink-0 items-center justify-center rounded-full text-base font-black ${t.solid}`} aria-hidden="true">
+          {n}
+        </span>
+        <span className="sr-only">{n}. </span>
+        <Inline text={title} />
+      </h3>
+      <div className="space-y-4">
+        {blocks.map((b, j) => (
+          <BlockView key={j} block={b} />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -96,5 +145,19 @@ function BlockView({ block: b }: { block: Block }) {
       )
     case 'visual':
       return <Visual id={b.id} caption={b.caption} />
+    case 'cards':
+      return <Cards items={b.items} cols={b.cols} />
+    case 'versus':
+      return <Versus left={b.left} right={b.right} />
+    case 'flow':
+      return <Flow steps={b.steps} caption={b.caption} />
+    case 'mapping':
+      return <Mapping head={b.head} rows={b.rows} />
+    case 'timeline':
+      return <Timeline items={b.items} />
+    case 'tree':
+      return <Tree root={b.root} caption={b.caption} />
+    case 'key':
+      return <KeyIdea text={b.text} />
   }
 }

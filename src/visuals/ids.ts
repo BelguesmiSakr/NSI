@@ -13,6 +13,8 @@ export const VISUAL_IDS = [
   'etats-processus',
   'ordonnancement',
   'interblocage',
+  'pc-vs-soc',
+  'temps-hotel',
 ] as const
 
 export type VisualId = (typeof VISUAL_IDS)[number]

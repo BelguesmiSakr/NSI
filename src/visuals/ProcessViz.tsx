@@ -93,7 +93,7 @@ export function ProcessStatesViz() {
             <g key={tr.id}>
               <path d={d} fill="none" strokeWidth={active ? 3 : 1.5} className={active ? 'stroke-signal' : 'stroke-muted/60'} markerEnd={`url(#${prefix}-${active ? 'signal' : 'muted'})`} />
               {tr.label && (
-                <text x={tr.id === 'elu-bloque' ? lx + 50 : tr.id === 'bloque-pret' ? lx - 52 : lx} y={ly} textAnchor="middle" className={`text-[13px] ${active ? 'fill-signal' : 'fill-muted'}`}>
+                <text x={tr.id === 'elu-bloque' ? lx + 78 : tr.id === 'bloque-pret' ? lx - 78 : lx} y={ly} textAnchor="middle" className={`text-[13px] ${active ? 'fill-signal' : 'fill-muted'}`}>
                   {tr.label}
                 </text>
               )}
@@ -195,7 +195,7 @@ export function DeadlockViz() {
           </button>
         ))}
       </div>
-      <svg viewBox="0 0 400 250" className="w-full max-w-md" role="img" aria-label="Graphe d’allocation des ressources">
+      <svg viewBox="0 0 400 250" className="mx-auto w-full max-w-md" role="img" aria-label="Graphe d’allocation des ressources">
         <Markers prefix={prefix} />
         {cur.edges.map((e) => {
           const s = shorten(NODE_POS[e.from], NODE_POS[e.to], 34, 36)
