@@ -91,7 +91,7 @@ try {
     await page.goto(BASE, { waitUntil: 'networkidle0' })
     await expectText(page, 'Commence par l’échauffement')
     await expectText(page, '0 XP')
-    await expectText(page, /0\s*\/ 4 stations/)
+    await expectText(page, /0\s*\/ 6 stations/)
     await expectText(page, 'Aucune évaluation finale passée')
     await expectText(page, /0 jour d’affilée/)
     await page.screenshot({ path: `${OUT}/01-dashboard-vide.png`, fullPage: true })
@@ -227,7 +227,7 @@ try {
     await page.reload({ waitUntil: 'networkidle0' })
     await expectText(page, 'station terminée')
     await page.goto(BASE, { waitUntil: 'networkidle0' })
-    await expectText(page, /1\s*\/ 4 stations/)
+    await expectText(page, /1\s*\/ 6 stations/)
     await expectText(page, 'solution consultée')
   })
 

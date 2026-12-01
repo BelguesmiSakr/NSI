@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Clock, Lock, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Clock, Lock, School, Sparkles } from 'lucide-react'
 import { useProgress } from '../state/progress-context.ts'
 import { ETAPES, ORIGIN_LABELS, visibleStations } from '../content/registry.ts'
 import { AVAILABLE, stationView, type StationView } from '../state/catalog.ts'
@@ -118,6 +118,11 @@ function StationRow({ view, side, weak }: { view: StationView; side: 'left' | 'r
           <Clock className="size-3" aria-hidden="true" /> {meta.minutes} min
         </span>
         <span className="chip border-line text-muted">Séance {meta.session}</span>
+        {meta.school && (
+          <span className="chip border-ok/50 text-ok">
+            <School className="size-3" aria-hidden="true" /> Cours du lycée · {meta.school}
+          </span>
+        )}
         {weak && view.available && view.status !== 'done' && <span className="chip border-violet/50 text-violet">Conseillé par l’échauffement</span>}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">

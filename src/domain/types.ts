@@ -126,6 +126,8 @@ export interface StationMeta {
   programme: string
   minutes: number
   hidden?: boolean
+  /** Chapter of the student's school course this station follows (shown as a badge). */
+  school?: string
 }
 
 // ---------- Lesson sections ----------

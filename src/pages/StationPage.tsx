@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, NavLink, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, Clock, History, Loader2, Play, PartyPopper, RotateCcw, Sparkles, Info } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock, History, Loader2, Play, PartyPopper, RotateCcw, Sparkles, Info, School } from 'lucide-react'
 import { useProgress } from '../state/progress-context.ts'
 import { LESSONS, stationMeta } from '../state/catalog.ts'
 import { ORIGIN_LABELS } from '../content/registry.ts'
@@ -101,6 +101,11 @@ function Workspace({ lesson, section }: { lesson: Lesson; section: SectionId }) 
             <Clock className="size-3" aria-hidden="true" /> {meta.minutes} min
           </span>
           <span className="chip border-line text-muted">Séance {meta.session}</span>
+          {meta.school && (
+            <span className="chip border-ok/50 text-ok">
+              <School className="size-3" aria-hidden="true" /> Cours du lycée · {meta.school}
+            </span>
+          )}
           <span className="chip border-xp/40 text-xp">
             <Sparkles className="size-3" aria-hidden="true" /> {stationXp(state, lesson.id)} XP gagnés ici
           </span>

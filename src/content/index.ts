@@ -4,10 +4,14 @@ import { pythonBases } from './lessons/python-bases.ts'
 import { pythonTests } from './lessons/python-tests.ts'
 import { tablesDicts } from './lessons/tables-dicts.ts'
 import { rechercheTri } from './lessons/recherche-tri.ts'
+import { architecture } from './lessons/architecture.ts'
+import { osProcessus } from './lessons/os-processus.ts'
 
 export const LESSONS: Record<string, Lesson> = {
   [pythonBases.id]: pythonBases,
   [pythonTests.id]: pythonTests,
   [tablesDicts.id]: tablesDicts,
   [rechercheTri.id]: rechercheTri,
+  [architecture.id]: architecture,
+  [osProcessus.id]: osProcessus,
 }

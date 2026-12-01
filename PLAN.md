@@ -241,6 +241,12 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 - **Nouveaux types d’exercices** utilisables partout : `order` (remettre en ordre), `match` (relier, avec traits SVG), `sort` (glisser-déposer dans des boîtes). Logique pure `src/domain/interactive.ts` (testée), composants `src/components/Interactive.tsx` : glisser à la souris ou au doigt (pointer events), clic-clic, et boutons pour le clavier.
 - **`python-bases` coupée en deux** : partie 1 (séance 1, ~45 min) fonctions / conditions / boucles / listes, avec un exercice « relier » et un « remettre en ordre » ; partie 2 `python-tests` (en autonomie, ~45 min) spécification, `assert`, tests, bugs typiques. Mêmes exercices qu’avant, répartis ; ajouts : `vocabulaire`, `compte-a-rebours`, `eval-for-while`, `bugs-remedes`.
 
+### Changements du 1er déc. 2026 : stations « Systèmes » ouvertes en avance
+- La mère de l’élève a transmis les supports du lycée (chapitre 5 SoC + activité « mon smartphone », chapitre 6 processus + fiche d’exercices) : le lycée est en avance sur notre plan. Décision : **pas de nouvelle section ni de séance dans le parcours Python** ; on construit les stations existantes `architecture` et `os-processus` (étape 6) et on les ouvre tout de suite.
+- Nouveau champ `school?: string` dans `StationMeta` → badge vert « Cours du lycée · Chapitre N » sur le parcours et la page station. À réutiliser pour chaque chapitre envoyé par le lycée.
+- Visuels : `soc-smartphone` (blocs cliquables + scénarios qui allument/éteignent les blocs), `etats-processus` (histoire d’un processus pas à pas), `ordonnancement` (simulateur FIFO / SJF / SJF préemptif / tourniquet / priorités, processus saisissables pour vérifier la fiche, temps révélés à la demande ; moteur pur `src/visuals/scheduling.ts`, testé sur les chiffres du cours et le bac 2022), `interblocage` (graphe d’allocation, 2 scénarios).
+- Ton « mémo » demandé par Sakr : analogies (studio étudiant, console et manette, hôtel pour les temps), moyens mnémotechniques (« les 3 C », « Et Rien Ne Circule » pour Coffman). Les exercices de code utilisent des données différentes de la fiche du lycée.
+
 ### Reste à faire / prochaine session
 1. **Déployer Release A sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.
 2. Relecture du contenu des 3 leçons par Sakr ; test sur l'appareil de l'élève.

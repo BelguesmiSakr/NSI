@@ -5,6 +5,9 @@ import { TraceStepper } from './TraceStepper.tsx'
 import { ArrayStepper } from './ArrayStepper.tsx'
 import { TableDictView } from './TableDictView.tsx'
 import { GrowthChart } from './GrowthChart.tsx'
+import { SocViz } from './SocViz.tsx'
+import { SchedulerViz } from './SchedulerViz.tsx'
+import { DeadlockViz, ProcessStatesViz } from './ProcessViz.tsx'
 import { parseNumbers, traceLeapYear, traceSum } from './frames.ts'
 import type { VisualId } from './ids.ts'
 
@@ -30,6 +33,10 @@ const RENDER: Record<VisualId, () => ReactNode> = {
   'stepper-tri-selection': () => <ArrayStepper algo="tri-selection" initial={[29, 10, 14, 37, 13]} />,
   'stepper-tri-insertion': () => <ArrayStepper algo="tri-insertion" initial={[5, 2, 4, 6, 1, 3]} />,
   croissance: () => <GrowthChart />,
+  'soc-smartphone': () => <SocViz />,
+  'etats-processus': () => <ProcessStatesViz />,
+  ordonnancement: () => <SchedulerViz />,
+  interblocage: () => <DeadlockViz />,
 }
 
 export function Visual({ id, caption }: { id: string; caption?: string }) {

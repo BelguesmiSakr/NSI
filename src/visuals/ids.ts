@@ -9,6 +9,10 @@ export const VISUAL_IDS = [
   'stepper-tri-insertion',
   'stepper-tri-selection',
   'croissance',
+  'soc-smartphone',
+  'etats-processus',
+  'ordonnancement',
+  'interblocage',
 ] as const
 
 export type VisualId = (typeof VISUAL_IDS)[number]
