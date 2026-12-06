@@ -98,7 +98,8 @@ export function SchedulerViz({ initialAlgo = 'fifo' }: { initialAlgo?: SchedAlgo
                 const p = PRESETS[Number(e.target.value)]
                 if (p) {
                   setText(p.text)
-                  setProcs(parseProcs(p.text)!)
+                  const parsed = parseProcs(p.text)
+                  if (parsed) setProcs(parsed)
                   reset()
                 }
               }}

@@ -170,7 +170,7 @@ export function parseProcs(text: string): Proc[] | null {
     const parts = line.split(/[\s,;]+/)
     if (parts.length < 3 || parts.length > 4) return null
     const [name, ...nums] = parts
-    if (!/^[A-Za-z][\w]{0,5}$/.test(name)) return null
+    if (!/^\p{L}[\p{L}\d_]{0,5}$/u.test(name)) return null
     if (!nums.every((n) => /^\d{1,2}$/.test(n))) return null
     const [duree, arrivee, priorite] = nums.map(Number)
     if (duree < 1 || duree > 20 || arrivee > 40) return null

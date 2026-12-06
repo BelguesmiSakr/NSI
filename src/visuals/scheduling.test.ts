@@ -66,3 +66,9 @@ describe('scheduling simulator', () => {
     expect(parseProcs('')).toBeNull()
   })
 })
+
+describe('parseProcs accents', () => {
+  it('accepts accented names like Café', () => {
+    expect(parseProcs('Café 1 7')).toEqual([{ name: 'Café', duree: 1, arrivee: 7 }])
+  })
+})
