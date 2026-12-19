@@ -9,6 +9,7 @@ import { SocViz } from './SocViz.tsx'
 import { SchedulerViz } from './SchedulerViz.tsx'
 import { DeadlockViz, ProcessStatesViz } from './ProcessViz.tsx'
 import { PcVsSoc, TempsHotel } from './SystemDiagrams.tsx'
+import { ChainViz, PileFileViz, TwoStackViz } from './LinearViz.tsx'
 import { parseNumbers, traceLeapYear, traceSum } from './frames.ts'
 import type { VisualId } from './ids.ts'
 
@@ -40,6 +41,9 @@ const RENDER: Record<VisualId, () => ReactNode> = {
   interblocage: () => <DeadlockViz />,
   'pc-vs-soc': () => <PcVsSoc />,
   'temps-hotel': () => <TempsHotel />,
+  'pile-vs-file': () => <PileFileViz />,
+  'file-deux-piles': () => <TwoStackViz />,
+  'liste-chainee': () => <ChainViz />,
 }
 
 export function Visual({ id, caption }: { id: string; caption?: string }) {

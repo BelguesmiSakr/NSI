@@ -15,6 +15,9 @@ export const VISUAL_IDS = [
   'interblocage',
   'pc-vs-soc',
   'temps-hotel',
+  'pile-vs-file',
+  'file-deux-piles',
+  'liste-chainee',
 ] as const
 
 export type VisualId = (typeof VISUAL_IDS)[number]

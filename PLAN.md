@@ -254,9 +254,48 @@ Accessibility audit, mobile pass, bundle and worker preload performance, content
 - `architecture` et `os-processus` : introduction et cours réécrits avec ces blocs ; les visuels « états » et « interblocage » sont maintenant dans le cours, la section Exemples visuels du chapitre 6 garde le simulateur + un récapitulatif.
 - Règle de rédaction à garder : une idée = un bloc visuel + une phrase ; un 💡 `key` par partie ; les tableaux seulement pour des données chiffrées.
 
+### Retour de Sakr sur les séances Systèmes (19 déc. 2026)
+- Les séances `architecture` et `os-processus` se sont **très bien passées** : contenu structuré, fidèle au cours du lycée, utile pour expliquer à l’élève. **Garder ce format pour toutes les nouvelles stations** (voir §11).
+- Le lycée ne suit pas l’ordre du programme officiel (Sakr a commencé en milieu d’année) : on construit les stations **dans l’ordre où le lycée les traite**, sans modifier le registre ni les numéros de séance.
+
+### Changements du 19 déc. 2026 : stations « Structures » `piles-files` et `listes-chainees` ouvertes
+- Demande de Sakr : deux séances prêtes sur ces chapitres. **Pas de support du lycée cette fois** (pas de badge `school`). Le contenu suit le programme officiel (annexe, rubrique « Listes, piles, files : structures linéaires ») et les deux ressources Eduscol de juillet 2021, enregistrées dans `docs/sources/` : `eduscol-types-abstraits-presentation.pdf` et `eduscol-types-abstraits-mise-en-oeuvre.pdf` (classe `Cellule(valeur, suivant)`, pile en liste Python, file en liste puis avec deux piles, coûts, `deque`). Deux erreurs de la ressource ne sont pas reprises : `from queue import deque` (on écrit `collections`) et l’idée qu’un parcours en largeur donne les valeurs d’un ABR dans l’ordre croissant.
+- Noms des méthodes : ceux des sujets de bac (`est_vide`, `empiler`, `depiler`, `sommet`, `enfiler`, `defiler`). Un encadré rappelle que les noms changent selon les sujets (`pileEmpiler`…) : il faut lire l’interface donnée.
+- `src/content/lessons/piles-files.ts` (séance 1, ~75 min) : interface / implémentation (analogie de la télécommande), pile LIFO, file FIFO, pile en liste Python, file en liste (`pop(0)` linéaire) ou avec deux piles, choisir sa structure. 7 guidés, 5 défis (parenthèses, taille sans détruire la pile, file à deux piles, debug `pop()`/`pop(0)`, NPI avec un test de soustraction), 8 questions d’évaluation. Atelier : Ctrl+Z avec deux piles.
+- `src/content/lessons/listes-chainees.ts` (séance 2, ~60 min) : `list` Python = tableau dynamique, la cellule, le motif de parcours `while courant is not None`, ajouts / retraits et coûts, vision récursive tête / queue, tableau ou liste chaînée, pile en cellules (même interface, autre implémentation). 7 guidés, 6 défis (`depuis_tableau`, `longueur_rec`, debug `ajouter_fin` qui va un cran trop loin, `ieme` avec `IndexError`, `inverser`, `Pile` chaînée), 8 questions d’évaluation.
+- **Nouveaux visuels** (`src/visuals/LinearViz.tsx`, logique pure `src/visuals/linear.ts` testée dans `linear.test.ts`) : `pile-vs-file` (mêmes ajouts dans une pile et une file, sorties comparées), `file-deux-piles` (transvasement pas à pas), `liste-chainee` (atelier : longueur, ajout en tête / en fin, retrait de la tête, pointeur `courant`, « Garder ce résultat »).
+- Nouvelles icônes dans la liste fermée : `ArrowLeftRight`, `BookOpen`, `Box`, `Braces`, `Calculator`, `Eye`, `Globe`, `Package`, `Printer`, `ShoppingCart`, `Ticket`, `Undo2`, `Utensils`.
+- Smoke test : 8 stations disponibles (au lieu de 6).
+- Qualité : `lint` ✅, `test` 53 ✅, `verify:content` 46 exercices de code ✅, `build` ✅, `smoke` 12/12 ✅, captures desktop + 375 px vérifiées (aucun débordement horizontal, console sans erreur).
+
 ### Reste à faire / prochaine session
-1. **Déployer Release A sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.
-2. Relecture du contenu des 3 leçons par Sakr ; test sur l'appareil de l'élève.
-3. Release B, première station : `recursivite` (séance 3), puis `modularite-poo`.
-4. Optionnel (Release F) : bundle JS ~850 ko, envisager le chargement différé de StationPage/CodeMirror.
+1. **Déployer sur Netlify** (`npm run build` puis glisser `dist/` sur app.netlify.com/drop, ou connecter le dépôt). Le dépôt git est local seulement ; ne pas le pousser en public tant que la publication des sujets 2026 (`docs/sources/`) n'est pas autorisée.
+2. Relecture par Sakr de `piles-files` et `listes-chainees` ; si le lycée envoie ses supports pour ces chapitres, aligner le vocabulaire et les exemples puis ajouter le badge `school`.
+3. Suite logique du lycée probable : `arbres` + `abr` (réutilisent `Cellule` → nœud à deux liens), puis `graphes`. Les stations Python de Release B (`recursivite`, `modularite-poo`) restent à construire ; `listes-chainees` y renvoie déjà (récursivité, classes).
+4. Optionnel (Release F) : bundle JS ~1,07 Mo, envisager le chargement différé de StationPage/CodeMirror.
 5. Le lien de la conversation ChatGPT n'a pas pu être lu (page rendue en JS) : coller le texte si des décisions y figurent.
+
+---
+
+## 11. Démarrer une nouvelle session Claude (référence)
+
+À lire en premier par toute nouvelle session. Prompt type que Sakr peut coller :
+
+> Lis `PLAN.md` (surtout §10 et §11) dans `C:\Users\belgu\OneDrive\Bureau\doc\tutorial\NSI`. Prépare la station [ID] (« [TITRE] ») pour ma prochaine séance, au même format que `os-processus` et `piles-files`. Supports du lycée : [CHEMIN DES PDF, ou « aucun »].
+
+### Où sont les choses
+- Registre des stations (titre, étape, séance, `school`) : `src/content/registry.ts`. Liste des leçons publiées : `src/content/index.ts`. Une station sans leçon s’affiche « Bientôt ».
+- Leçons (données typées, pas de JSX) : `src/content/lessons/<id>.ts`. Schéma : `src/domain/types.ts`. Aide `py\`…\`` pour le code Python : `src/content/helpers.ts`.
+- Visuels : composant dans `src/visuals/`, identifiant dans `src/visuals/ids.ts`, rendu dans `src/visuals/Visual.tsx`, logique pure + test Vitest à côté. Icônes : liste fermée `src/content/icons.ts` + `src/components/icons.tsx`.
+- Supports du lycée envoyés par la famille : `C:\Users\belgu\OneDrive\Bureau\doc\tutorial\support de cours\`. Programme officiel et ressources Eduscol : `docs/sources/` (non versionné).
+
+### Le format qui marche (validé par Sakr)
+1. **Suivre le cours du lycée** quand il existe (ordre, vocabulaire, exemples), sinon le programme officiel + Eduscol ; les données des exercices sont **différentes** de celles de la fiche du lycée.
+2. Introduction = **une analogie de la vie courante** en 4 cartes (`cards`) + un 💡 `key` + un encadré « Au bac ».
+3. Cours en **parties numérotées** (`{t:'h', text:'1. …'}`) : une idée = un bloc visuel (`cards`, `versus`, `flow`, `mapping`, `tree`) + une phrase ; **un `key` par partie** ; un encadré « Le piège n°1 » ; tableaux seulement pour des données chiffrées. Le visuel interactif principal est **dans le cours** ; « Exemples visuels » = un simulateur / stepper + récapitulatif en 4 cartes.
+4. Moyens mnémotechniques et liens vers les autres stations (ex. file des processus prêts ↔ `os-processus`).
+5. Exercices : guidés variés (`sort`, `match`, `order`, `qcm`, `short`, 2 `code`), défis de style bac (dont au moins un `debug`), **8 questions** d’évaluation ; chaque exercice a des indices et une explication.
+6. Un atelier Python ludique avec 4 idées, et un « repère historique » factuel.
+
+### Contrôles obligatoires avant de livrer
+`npm run lint`, `npm test`, `npm run verify:content` (solutions exécutées, starters en échec), `npm run build`, `npm run smoke` (mettre à jour le nombre de stations disponibles dans `scripts/smoke.ts`), puis vérifier les nouveaux visuels en vrai (Chrome headless : desktop et 375 px). Ajouter une entrée datée au §10 et committer.

@@ -8,6 +8,7 @@ export const ICON_NAMES = [
   'Puzzle', 'Radio', 'Repeat', 'Rocket', 'RotateCw', 'ScanFace', 'ScrollText', 'Search', 'Shuffle', 'Skull', 'Smartphone',
   'Terminal', 'Thermometer', 'Timer', 'TrafficCone', 'Tv', 'Unlock', 'Usb', 'UserCog', 'Users', 'Video',
   'WashingMachine', 'Waypoints', 'Wifi', 'Workflow', 'Wrench', 'Zap',
+  'ArrowLeftRight', 'BookOpen', 'Box', 'Braces', 'Calculator', 'Eye', 'Globe', 'Package', 'Printer', 'ShoppingCart', 'Ticket', 'Undo2', 'Utensils',
 ] as const
 
 export type IconName = (typeof ICON_NAMES)[number]
